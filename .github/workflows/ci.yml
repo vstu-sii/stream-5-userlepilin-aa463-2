@@ -24,10 +24,10 @@ jobs:
           python examples.py /tmp/new.png
           python -m plantrace /tmp/new.png /tmp/output
           test -s /tmp/output/plan.svg
-      - run: docker compose -f compose.dev.yml up -d --build --wait --wait-timeout 90
+      - run: docker compose up -d --build --wait --wait-timeout 90
       - run: curl --fail http://127.0.0.1:8874/health
       - if: always()
-        run: docker compose -f compose.dev.yml down
+        run: docker compose down
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           docker build -t plantrace:${GITHUB_SHA} .
