@@ -18,20 +18,60 @@ CASES = Path(__file__).parent / "docs/quality/golden-dataset/cases.json"
 def validate(rows):
     seen = set()
     splits = {}
+    apartments = set()
+    hashes = set()
     for row in rows:
         if row["id"] in seen:
             raise ValueError("duplicate id")
         seen.add(row["id"])
         if row.get("synthetic") is True:
             continue
-        if row.get("approved") is not True or row["split"] not in ("dev", "blind"):
+        if row.get("approved") is not True or row.get("split") not in ("train", "dev", "blind"):
             raise ValueError("review and split required")
+        if row["expected"] not in ("ok", "review", "retake"):
+            raise ValueError("invalid expected status")
+        if row["split"] == "train" and (
+            row.get("walls_approved") is not True or row["expected"] == "retake"
+        ):
+            raise ValueError("training requires reviewed wall labels on a usable photo")
+        if row["apartment"] in apartments:
+            raise ValueError("one photo per apartment")
+        apartments.add(row["apartment"])
+        if row["sha256"] in hashes:
+            raise ValueError("duplicate photo")
+        hashes.add(row["sha256"])
         for field in ("apartment", "series", "source", "sha256"):
             value = row[field]
-            if not value or splits.setdefault((field, value), row["split"]) != row["split"]:
+            if (
+                not isinstance(value, str)
+                or not value.strip()
+                or splits.setdefault((field, value), row["split"]) != row["split"]
+            ):
                 raise ValueError(f"empty or leaked {field}")
+        if row["expected"] == "retake" and row.get("boundary"):
+            raise ValueError("retake must have no reference contour")
         if row["expected"] != "retake" and len(row["boundary"]) < 3:
             raise ValueError("missing boundary")
+
+
+def checked_image(path, row):
+    file = (path.parent / row["file"]).resolve()
+    if not file.is_relative_to(path.parent.resolve()):
+        raise ValueError("outside dataset")
+    raw = file.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != row["sha256"]:
+        raise ValueError("unexpected image")
+    w, h = read_image(raw).size
+    if row.get("size", [w, h]) != [w, h]:
+        raise ValueError("unexpected dimensions")
+    if row.get("boundary"):
+        points = np.asarray(row["boundary"], dtype=float)
+        if points.shape != (len(points), 2) or not ((points >= 0) & (points < [w, h])).all():
+            raise ValueError("boundary outside image")
+        x, y = points.T
+        if abs(x @ np.roll(y, 1) - y @ np.roll(x, 1)) < 1:
+            raise ValueError("degenerate boundary")
+    return raw
 
 
 def run(path, split):
@@ -39,6 +79,7 @@ def run(path, split):
     validate(rows)
     scores = []
     errors = 0
+    retakes = correct_retakes = 0
     count = 0
     for row in rows:
         if row.get("synthetic") is True:
@@ -48,15 +89,13 @@ def run(path, split):
         else:
             if row["split"] != split:
                 continue
-            file = (path.parent / row["file"]).resolve()
-            if not file.is_relative_to(path.parent.resolve()):
-                raise ValueError("outside dataset")
-            raw = file.read_bytes()
-            if hashlib.sha256(raw).hexdigest() != row["sha256"]:
-                raise ValueError("unexpected image")
+            raw = checked_image(path, row)
         j, _ = analyze(raw)
         count += 1
         passed = j["status"] == row["expected"]
+        if row["expected"] == "retake":
+            retakes += 1
+            correct_retakes += int(passed)
         if row.get("boundary"):
             size = read_image(raw).size
             pred = polygon(size, j["contour"]) if j["contour"] else np.zeros(size[::-1], bool)
@@ -73,12 +112,32 @@ def run(path, split):
             "PASS" if passed else "FAIL",
         )
     print(f"{count - errors}/{count} {split}, errors={errors}")
+    if split != "synthetic":
+        if scores:
+            print(
+                f"mean IoU={np.mean(scores):.3f}, IoU>=0.85: {sum(s >= 0.85 for s in scores)}/{len(scores)}"
+            )
+        print(
+            f"correct retakes: {correct_retakes}/{retakes}" if retakes else "no retake references"
+        )
     return 1 if errors or count == 0 else 0
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
         sys.exit(run(CASES, "synthetic"))
-    if len(sys.argv) != 3 or sys.argv[2] not in ("dev", "blind"):
-        sys.exit("usage: python evals.py [local-manifest.json dev|blind]")
-    sys.exit(run(Path(sys.argv[1]), sys.argv[2]))
+    if len(sys.argv) != 3 or sys.argv[2] not in ("dev", "blind", "compare"):
+        sys.exit("usage: python evals.py [manifest.json dev|blind|compare]")
+    path = Path(sys.argv[1])
+    if sys.argv[2] == "compare":
+        from plantrace import vision
+        from train import fit_real
+
+        candidate = fit_real(path)
+        print("Baseline · dev")
+        run(path, "dev")
+        print("Candidate · dev", json.dumps(candidate))
+        # CLI process only. Neither the service nor the tracked weights change.
+        vision.BETA = candidate["beta"]
+        sys.exit(run(path, "dev"))
+    sys.exit(run(path, sys.argv[2]))
