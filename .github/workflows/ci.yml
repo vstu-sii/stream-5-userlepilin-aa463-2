@@ -6,6 +6,17 @@ on:
 permissions:
   contents: read
 jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npx --yes aact@beta check
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -26,6 +37,9 @@ jobs:
           test -s /tmp/output/plan.svg
       - run: docker compose -f compose.dev.yml up -d --build --wait --wait-timeout 90
       - run: curl --fail http://127.0.0.1:8874/health
+      - run: |
+          curl -fsS -H 'Content-Type: image/png' --data-binary @/tmp/new.png http://127.0.0.1:8874/v1/plans > /tmp/response.json
+          python -c "import json; d=json.load(open('/tmp/response.json')); assert d['report']['status']=='ok' and len(d['files'])==3"
       - if: always()
         run: docker compose -f compose.dev.yml down
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'

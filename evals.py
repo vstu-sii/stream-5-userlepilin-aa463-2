@@ -1,14 +1,16 @@
 """Public contract fixtures and optional local, reviewed real pairs."""
 
+import hashlib
 import json
 import sys
-import hashlib
 from pathlib import Path
+
 import numpy as np
+
+from benchmark import polygon
 from examples import sample
 from plantrace.engine import analyze, encode, read_image
 from plantrace.geometry import iou
-from benchmark import polygon
 
 CASES = Path(__file__).parent / "docs/quality/golden-dataset/cases.json"
 
@@ -26,10 +28,7 @@ def validate(rows):
             raise ValueError("review and split required")
         for field in ("apartment", "series", "source", "sha256"):
             value = row[field]
-            if (
-                not value
-                or splits.setdefault((field, value), row["split"]) != row["split"]
-            ):
+            if not value or splits.setdefault((field, value), row["split"]) != row["split"]:
                 raise ValueError(f"empty or leaked {field}")
         if row["expected"] != "retake" and len(row["boundary"]) < 3:
             raise ValueError("missing boundary")
@@ -60,11 +59,7 @@ def run(path, split):
         passed = j["status"] == row["expected"]
         if row.get("boundary"):
             size = read_image(raw).size
-            pred = (
-                polygon(size, j["contour"])
-                if j["contour"]
-                else np.zeros(size[::-1], bool)
-            )
+            pred = polygon(size, j["contour"]) if j["contour"] else np.zeros(size[::-1], bool)
             score = iou(pred, polygon(size, row["boundary"]))
             scores.append(score)
             passed &= score >= row.get("min_iou", 0.85)

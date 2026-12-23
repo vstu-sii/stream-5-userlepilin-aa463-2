@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .engine import InputError, LIMIT, analyze
+from .engine import LIMIT, InputError, analyze
 
 
 def main():

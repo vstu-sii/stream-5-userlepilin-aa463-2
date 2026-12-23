@@ -1,6 +1,11 @@
 services:
   plantrace:
     build: .
+    environment:
+      JOURNAL_URL: http://journal:8001/runs
+    depends_on:
+      journal:
+        condition: service_healthy
     ports: ["127.0.0.1:${PLANTRACE_PORT:-8874}:8000"]
     read_only: true
     tmpfs:
@@ -11,3 +16,17 @@ services:
       interval: 5s
       timeout: 4s
       retries: 8
+  journal:
+    build: .
+    command: ["python", "-m", "database"]
+    volumes:
+      - history:/journal
+    read_only: true
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 8
+volumes:
+  history:

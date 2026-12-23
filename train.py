@@ -1,8 +1,10 @@
 """Fit directional logistic regression on labelled synthetic scans, offline."""
 
 import json
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
 from plantrace.vision import contrast, features
 
 

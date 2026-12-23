@@ -3,14 +3,16 @@
 import base64
 import html
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import numpy as np
 from PIL import Image, ImageDraw
-from plantrace.engine import analyze, read_image, encode
+
+from benchmark import polygon
+from plantrace.engine import analyze, encode, read_image
 from plantrace.geometry import iou
 from plantrace.vision import resize
-from benchmark import polygon
 
 
 def png(raw):
@@ -28,11 +30,7 @@ def sheet(snapshot):
         scale = np.array(resize(im).size) / im.size
         size = resize(im).size
         predicted = np.array(j["contour"]).reshape(-1, 2) * scale
-        score = (
-            iou(polygon(size, predicted), polygon(size, a["ref"]))
-            if len(predicted)
-            else 0
-        )
+        score = iou(polygon(size, predicted), polygon(size, a["ref"])) if len(predicted) else 0
         print(key, round(score, 4), j["status"], j["elapsed_ms"])
         manual = Image.new("RGBA", im.size)
         points = [tuple(p) for p in (np.array(a["ref"]) / scale).tolist()]

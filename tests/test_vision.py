@@ -1,11 +1,13 @@
 import unittest
 import xml.etree.ElementTree as ET
+
 import numpy as np
 from PIL import Image, ImageDraw
+
 from examples import plan, sample
-from plantrace.engine import InputError, analyze, encode, read_image, LIMIT
+from plantrace.engine import LIMIT, InputError, analyze, encode, read_image
+from plantrace.geometry import close, outline, regions
 from plantrace.vision import predict, resize, spread
-from plantrace.geometry import regions, outline, close
 
 
 class Geometry(unittest.TestCase):

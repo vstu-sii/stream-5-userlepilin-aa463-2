@@ -3,3 +3,9 @@
 !plantrace/
 !plantrace/*.py
 !service.py
+!database/
+!database/*.py
+!database/schema.sql
+!frontend/
+!frontend/prototype/
+!frontend/prototype/index.html

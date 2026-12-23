@@ -28,3 +28,16 @@ docker compose -f compose.dev.yml down
 - **benchmark.py** сравнивает модели на локальном снимке, **review.py** формирует частный HTML. Для обычного запуска снимок не требуется.
 - **service.py**, **Dockerfile**, **compose.dev.yml**, **.env.example** и **.github/workflows/ci.yml** отвечают за стенд и доставку.
 - [Продукт](docs/prd.md) · [Бриф](docs/brief.md) · [Исследование](docs/research.md) · [Замеры](docs/experiments/lab1.md) · [Данные](docs/quality/golden-dataset-plan.md) · [Выкатка](docs/deploy.md). В notebooks/ — повторяемый опыт.
+
+## Проектирование и демонстрация
+
+Откройте http://127.0.0.1:8874 после запуска Compose. Выберите снимок, переключите исходник и наложение. При retake замените снимок. Вне Docker можно запустить `python service.py` на http://127.0.0.1:8000 с встроенным журналом SQLite. Для пакетной проверки используйте `python batch.py ../private/inbox ../private/run-01`, укажите новую папку результата. Дубликаты определяются по полному совпадению декодированных пикселей. Пересжатые и зеркальные варианты проверяются человеком.
+
+- [UC](docs/use-cases/README.md) и [диаграмма](docs/use-cases/flow.puml), [границы MVP](docs/roadmap.md), [решения](docs/adr/).
+- [Контекст](docs/architecture/context.puml) и [контейнеры](docs/architecture/container.puml). Из корня запустите `npx --yes aact@beta check`.
+- [Обработка](docs/ai-pipeline.md), [OpenAPI](api/openapi.yaml), [новый эксперимент](docs/experiments/lab2.md), [прототип](frontend/prototype/index.html).
+- [Схема SQLite](database/schema.sql), [ERD](database/erd.puml), [тест-план](docs/quality/test-plan.md), [угрозы](docs/quality/threat-model.md), [приёмка](docs/quality/dod.md), [защита](docs/defense.md).
+
+### До приёмки
+
+Реальные пары требуют подтверждения, внешнее прохождение UC и интервью не проведены. Синтетические проверки не измеряют качество на объявлениях. Нужны подтверждения запуска Compose, aact, CI, скриншоты интерфейса и внешний адрес стенда. Публикация изображений и автоматическая отправка в Disputa не предусмотрены.

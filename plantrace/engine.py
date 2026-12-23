@@ -1,12 +1,13 @@
 import base64
 import io
 import time
+
 from PIL import Image, ImageDraw, ImageOps
 
-from .geometry import outline, reconstruct, morph
+from .geometry import morph, outline, reconstruct
 from .vision import predict, resize
 
-VERSION = "trace-logit-1"
+VERSION = "trace-logit-2"
 LIMIT = 8 * 1024 * 1024
 
 
@@ -69,17 +70,17 @@ def analyze(raw):
     if mask.mean() > 0.25:
         flags.append("Слишком много штрихов. Уберите фон и тени")
     if not polygon or area.mean() < 0.065 or cells < 2:
-        flags.append(
-            "Не выделены граница и перегородки. Снимите план целиком и в фокусе"
-        )
+        flags.append("Не выделены граница и перегородки. Снимите план целиком и в фокусе")
     if flags:
         status = "retake"
         polygon = []
     else:
+        if info["table"]:
+            flags.append("Отделена сетка таблицы. Сверьте её с планом")
+        if info["diagonal_pixels"] > 160:
+            flags.append("Проверьте наклонные перегородки и выноски")
         if stats["multiple"]:
-            flags.append(
-                "Есть отдельные области. Проверьте, что на листе одна квартира"
-            )
+            flags.append("Есть отдельные области. Проверьте, что на листе одна квартира")
         if stats["stability"] < 0.93:
             flags.append("Граница зависит от замыкания. Проверьте разрывы и выступы")
         if abs(info["angle"]) > 7:
@@ -94,28 +95,20 @@ def analyze(raw):
         status = "review" if flags else "ok"
         if not flags:
             flags.append("Контур устойчив. До экспорта сверьте проёмы с оригиналом")
-    contour = [
-        [round(x * w / image.width, 3), round(y * h / image.height, 3)]
-        for x, y in polygon
-    ]
+    contour = [[round(x * w / image.width, 3), round(y * h / image.height, 3)] for x, y in polygon]
     visible = mask & morph(area, 10, True) if polygon else mask
     walls = Image.fromarray(visible)
     preview = source.copy()
     preview.thumbnail((1280, 1280))
     tint = (
-        walls.resize(preview.size, Image.Resampling.NEAREST)
-        .convert("L")
-        .point(lambda x: x * 0.72)
+        walls.resize(preview.size, Image.Resampling.NEAREST).convert("L").point(lambda x: x * 0.72)
     )
     preview.paste((225, 73, 28), mask=tint)
     if polygon:
         pts = [
-            (x * preview.width / image.width, y * preview.height / image.height)
-            for x, y in polygon
+            (x * preview.width / image.width, y * preview.height / image.height) for x, y in polygon
         ]
-        ImageDraw.Draw(preview).line(
-            pts + [pts[0]], fill=(0, 95, 233), width=4, joint="curve"
-        )
+        ImageDraw.Draw(preview).line(pts + [pts[0]], fill=(0, 95, 233), width=4, joint="curve")
     full = walls.resize(source.size, Image.Resampling.NEAREST)
     files = {"mask.png": encode(full), "overlay.png": encode(preview)}
     if contour:

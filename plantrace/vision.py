@@ -19,10 +19,7 @@ def mean(a, radius):
 
 
 def ink(image):
-    dark = (
-        np.asarray(image, dtype="f")
-        < np.asarray(image.filter(ImageFilter.BoxBlur(16))) - 35.0
-    )
+    dark = np.asarray(image, dtype="f") < np.asarray(image.filter(ImageFilter.BoxBlur(16))) - 35.0
 
     def runs(a):
         return extreme(mean(a, 10) == 1, 10, 1, True)
@@ -49,9 +46,7 @@ def spread(a, radius):
     padded = np.pad(a, ((0, 0), (radius, radius + (-n - 2 * radius) % width)))
     chunks = padded.reshape(len(a), -1, width)
     pre = np.maximum.accumulate(chunks, 2).reshape(padded.shape)
-    post = np.maximum.accumulate(chunks[:, :, ::-1], 2)[:, :, ::-1].reshape(
-        padded.shape
-    )
+    post = np.maximum.accumulate(chunks[:, :, ::-1], 2)[:, :, ::-1].reshape(padded.shape)
     return np.maximum(pre[:, width - 1 : width - 1 + n], post[:, :n])
 
 
@@ -101,7 +96,7 @@ def deskew_angle(dark):
     return float(best) if abs(best) >= 2 and score(best) > score(0) * 1.06 else 0.0
 
 
-def predict(image):
+def orthogonal(image):
     angle = deskew_angle(contrast(image))
     if not angle:
         return segment(image), {"angle": 0.0}
@@ -110,3 +105,44 @@ def predict(image):
     aligned = Image.fromarray(segment(rot))
     original = np.asarray(aligned.rotate(-angle))[128:-128, 128:-128]
     return original, {"angle": angle}
+
+
+def diagonal(image, angle):
+    """Reuse the learned filter at 45 degrees. Keep only actual ink pixels."""
+    a = 45 + angle
+    rot = image.rotate(a, Image.Resampling.BICUBIC, expand=True, fillcolor=255)
+    back = Image.fromarray(segment(rot)).rotate(-a)
+    x, y = (back.width - image.width) // 2, (back.height - image.height) // 2
+    return np.asarray(back)[y : y + image.height, x : x + image.width] & contrast(image)
+
+
+def partition(mask):
+    """Separate an isolated grid from the drawing; preserve evidence for review."""
+    occupied = np.flatnonzero(mask.any(axis=1))
+    groups = np.split(occupied, np.flatnonzero(np.diff(occupied) > 22) + 1)
+    if len(groups) < 2:
+        return mask, False
+    grid = []
+    for group in groups:
+        rows = mask[group]
+        width = rows.any(axis=0).sum()
+        strong = group[rows.sum(axis=1) > 0.67 * width]
+        bands = np.split(strong, np.flatnonzero(np.diff(strong) > 1) + 1)
+        if len(bands) < 6:
+            continue
+        gaps = np.diff([np.mean(band) for band in bands])
+        typical = np.median(gaps)
+        if typical > 10 and np.count_nonzero(abs(gaps - typical) < typical * 0.2) >= 4:
+            grid.append(group)
+    if not grid:
+        return mask, False
+    clean = mask.copy()
+    clean[np.concatenate(grid)] = False
+    return clean, True
+
+
+def predict(image):
+    walls, info = orthogonal(image)
+    extra = diagonal(image, info["angle"]) & ~walls
+    clean, table = partition(walls | extra)
+    return clean, dict(**info, diagonal_pixels=int(extra.sum()), table=table)
