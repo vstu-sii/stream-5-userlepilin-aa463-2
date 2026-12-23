@@ -60,20 +60,24 @@ def features(a):
     return np.stack((s, m, long, spread(s, 11), spread(m, 24), spread(long, 50)), -1)
 
 
-BETA = [4.756, -1.29764, 0.912, 8.1645, 12.96474, 9.22812, -31.0644]
+SYNTHETIC_BETA = [4.756, -1.29764, 0.912, 8.1645, 12.96474, 9.22812, -31.0644]
 
 
-def classify(a):
+# Fitted on the ten training images in docs/quality/pilot, verified in CI.
+BETA = [1.32446, 1.55391, 4.03375, 0.56322, 2.26119, 5.6185, -10.93299]
+
+
+def classify(a, beta=BETA):
     x = features(a)[a]
-    return x @ np.array(BETA[:-1], dtype="f") + BETA[-1]
+    return x @ np.array(beta[:-1], dtype="f") + beta[-1]
 
 
-def segment(image):
+def segment(image, beta=BETA):
     dark = contrast(image)
 
     def directional(a):
         res = np.zeros_like(a)
-        res[a] = classify(a) > -1.0
+        res[a] = classify(a, beta) > -1.0
         return res
 
     return directional(dark) | directional(dark.T).T
@@ -101,12 +105,12 @@ def deskew_angle(dark):
     return float(best) if abs(best) >= 2 and score(best) > score(0) * 1.06 else 0.0
 
 
-def predict(image):
+def predict(image, beta=BETA):
     angle = deskew_angle(contrast(image))
     if not angle:
-        return segment(image), {"angle": 0.0}
+        return segment(image, beta), {"angle": 0.0}
     framed = Image.fromarray(np.pad(np.array(image), 128, mode="edge"))
     rot = framed.rotate(angle, Image.Resampling.BICUBIC, fillcolor=255)
-    aligned = Image.fromarray(segment(rot))
+    aligned = Image.fromarray(segment(rot, beta))
     original = np.asarray(aligned.rotate(-angle))[128:-128, 128:-128]
     return original, {"angle": angle}

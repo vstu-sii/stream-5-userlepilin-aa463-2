@@ -124,9 +124,19 @@ def reconstruct(mask):
     # Only use a larger virtual closure if it recovers substantial space.
     use_coarse = coarse[0].sum() > 1.12 * fine[0].sum()
     footprint, cells, multiple = coarse if use_coarse else fine
+    radius = 15 if use_coarse else 3
+    # When most structural ink is still outside, try bridging a wider entrance.
+    # This is virtual: never draw a sealed door in the exported wall mask.
+    outside = (mask & ~morph(footprint, 28, True)).sum()
+    if cells < 2 or (stability < 0.9 and outside > 0.25 * mask.sum()):
+        wide, n, disconnected = envelope(mask, 21)
+        if n >= 2 and wide.sum() > 1.20 * footprint.sum():
+            stability = min(stability, iou(footprint, wide))
+            footprint, cells, multiple = wide, n, disconnected
+            radius = 21
     return footprint, dict(
         cells=cells,
         multiple=multiple,
-        closure_px=31 if use_coarse else 7,
+        closure_px=2 * radius + 1,
         stability=round(stability, 4),
     )

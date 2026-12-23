@@ -4,9 +4,9 @@ import time
 from PIL import Image, ImageDraw, ImageOps
 
 from .geometry import outline, reconstruct, morph
-from .vision import predict, resize
+from .vision import BETA, SYNTHETIC_BETA, predict, resize
 
-VERSION = "trace-logit-1"
+VERSION = "trace-real-1"
 LIMIT = 8 * 1024 * 1024
 
 
@@ -54,18 +54,37 @@ def svg(size, contour, mask):
     )
 
 
-def analyze(raw):
+def clipped(mask):
+    """Substantial wall support along both opposite frame edges suggests a crop."""
+    for axis in (mask, mask.T):
+        threshold = len(axis) * 0.10
+        if axis[:, :3].any(1).sum() > threshold and axis[:, -3:].any(1).sum() > threshold:
+            return True
+    return False
+
+
+def analyze(raw, *, beta=BETA, fallback=True):
     start = time.perf_counter()
     source = read_image(raw)
     w, h = source.size
     image = resize(source)
-    mask, info = predict(image)
+    mask, info = predict(image, beta)
     area, stats = reconstruct(mask)
     polygon = outline(area)
     flags = []
+    used_backup = False
+    if fallback and not clipped(mask) and (not polygon or stats["cells"] < 2 or area.mean() < 0.065):
+        other, meta = predict(image, SYNTHETIC_BETA)
+        fill, counts = reconstruct(other)
+        path = outline(fill)
+        if path and counts["cells"] >= 2 and fill.mean() >= 0.065 and not clipped(other):
+            mask, info, area, stats, polygon = other, meta, fill, counts, path
+            used_backup = True
     cells = stats["cells"]
     if min(w, h) < 160 or max(w, h) < 320 or max(w, h) > 4 * min(w, h):
         flags.append("Мало деталей. Снимите весь лист крупнее")
+    if clipped(mask):
+        flags.append("Стены упираются в противоположные края кадра. Снимите весь лист с полями")
     if mask.mean() > 0.25:
         flags.append("Слишком много штрихов. Уберите фон и тени")
     if not polygon or area.mean() < 0.065 or cells < 2:
@@ -76,6 +95,8 @@ def analyze(raw):
         status = "retake"
         polygon = []
     else:
+        if used_backup:
+            flags.append("Контур восстановлен резервным классификатором. Сверьте все комнаты")
         if stats["multiple"]:
             flags.append(
                 "Есть отдельные области. Проверьте, что на листе одна квартира"
@@ -122,6 +143,7 @@ def analyze(raw):
         files["plan.svg"] = svg(source.size, contour, walls).encode()
     report = dict(
         model=VERSION,
+        fallback=used_backup,
         status=status,
         reasons=flags,
         source_px=[w, h],
