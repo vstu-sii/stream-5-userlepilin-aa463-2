@@ -1,0 +1,133 @@
+import base64
+import io
+import time
+from PIL import Image, ImageDraw, ImageOps
+
+from .geometry import outline, reconstruct, morph
+from .vision import predict, resize
+
+VERSION = "trace-logit-1"
+LIMIT = 8 * 1024 * 1024
+
+
+class InputError(ValueError):
+    pass
+
+
+def read_image(raw):
+    if len(raw) > LIMIT:
+        raise InputError("Файл больше 8 МиБ")
+    try:
+        with Image.open(io.BytesIO(raw), formats=("JPEG", "PNG", "WEBP")) as im:
+            if im.width * im.height > 16_000_000 or max(im.size) > 8192:
+                raise InputError("Изображение слишком большое")
+            if getattr(im, "is_animated", False):
+                raise InputError("Нужен один кадр")
+            im = ImageOps.exif_transpose(im)
+            if im.has_transparency_data:
+                rgba = im.convert("RGBA")
+                im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), rgba)
+            clean = im.convert("RGB")
+            clean.info.clear()
+            return clean
+    except InputError:
+        raise
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise InputError("Не удалось прочитать PNG, JPEG или WebP") from exc
+
+
+def encode(image):
+    buf = io.BytesIO()
+    image.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def svg(size, contour, mask):
+    w, h = size
+    points = " ".join(f"{x},{y}" for x, y in contour)
+    b64 = base64.b64encode(encode(mask)).decode()
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
+        f'<mask id="ink"><image width="{w}" height="{h}" preserveAspectRatio="none" href="data:image/png;base64,{b64}"/></mask>'
+        f'<rect width="{w}" height="{h}" mask="url(#ink)" fill="#22364d"/>'
+        f'<polygon points="{points}" stroke="#0474dc" stroke-width="{max(w, h) / 320:.2f}" fill="none"/></svg>'
+    )
+
+
+def analyze(raw):
+    start = time.perf_counter()
+    source = read_image(raw)
+    w, h = source.size
+    image = resize(source)
+    mask, info = predict(image)
+    area, stats = reconstruct(mask)
+    polygon = outline(area)
+    flags = []
+    cells = stats["cells"]
+    if min(w, h) < 160 or max(w, h) < 320 or max(w, h) > 4 * min(w, h):
+        flags.append("Мало деталей. Снимите весь лист крупнее")
+    if mask.mean() > 0.25:
+        flags.append("Слишком много штрихов. Уберите фон и тени")
+    if not polygon or area.mean() < 0.065 or cells < 2:
+        flags.append(
+            "Не выделены граница и перегородки. Снимите план целиком и в фокусе"
+        )
+    if flags:
+        status = "retake"
+        polygon = []
+    else:
+        if stats["multiple"]:
+            flags.append(
+                "Есть отдельные области. Проверьте, что на листе одна квартира"
+            )
+        if stats["stability"] < 0.93:
+            flags.append("Граница зависит от замыкания. Проверьте разрывы и выступы")
+        if abs(info["angle"]) > 7:
+            flags.append("Велик наклон. Проверьте углы")
+        if area[:8].any() or area[-8:].any() or area[:, :8].any() or area[:, -8:].any():
+            flags.append("Контур близок к краю кадра")
+        # A double outline or a dimension line can also bound a cell.
+        if cells > 5 or cells < 3:
+            flags.append("Сверьте число областей, балконы и перегородки")
+        if (mask & ~morph(area, 28, True)).sum() > 0.08 * mask.sum():
+            flags.append("Много линий за границей. Возможна потеря комнаты")
+        status = "review" if flags else "ok"
+        if not flags:
+            flags.append("Контур устойчив. До экспорта сверьте проёмы с оригиналом")
+    contour = [
+        [round(x * w / image.width, 3), round(y * h / image.height, 3)]
+        for x, y in polygon
+    ]
+    visible = mask & morph(area, 10, True) if polygon else mask
+    walls = Image.fromarray(visible)
+    preview = source.copy()
+    preview.thumbnail((1280, 1280))
+    tint = (
+        walls.resize(preview.size, Image.Resampling.NEAREST)
+        .convert("L")
+        .point(lambda x: x * 0.72)
+    )
+    preview.paste((225, 73, 28), mask=tint)
+    if polygon:
+        pts = [
+            (x * preview.width / image.width, y * preview.height / image.height)
+            for x, y in polygon
+        ]
+        ImageDraw.Draw(preview).line(
+            pts + [pts[0]], fill=(0, 95, 233), width=4, joint="curve"
+        )
+    full = walls.resize(source.size, Image.Resampling.NEAREST)
+    files = {"mask.png": encode(full), "overlay.png": encode(preview)}
+    if contour:
+        files["plan.svg"] = svg(source.size, contour, walls).encode()
+    report = dict(
+        model=VERSION,
+        status=status,
+        reasons=flags,
+        source_px=[w, h],
+        contour=contour,
+        **info,
+        **stats,
+        elapsed_ms=round((time.perf_counter() - start) * 1000, 1),
+    )
+    return report, files
