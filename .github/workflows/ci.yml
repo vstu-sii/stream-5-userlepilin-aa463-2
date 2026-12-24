@@ -27,8 +27,20 @@ jobs:
           python examples.py /tmp/new.png
           python -m plantrace /tmp/new.png /tmp/output
           test -s /tmp/output/plan.svg
-      - run: docker compose up -d --build --wait --wait-timeout 90
-      - run: curl --fail http://127.0.0.1:8874/health
+      - run: docker compose up -d
+      - name: Wait for the local service and verify the running model
+        run: |
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 \
+            http://127.0.0.1:8874/health -o /tmp/plantrace-health.json
+          python - <<'PYTHON'
+          import json
+          from plantrace.engine import VERSION
+          with open("/tmp/plantrace-health.json") as stream:
+              state = json.load(stream)
+          assert state["ready"] is True and state["model"] == VERSION, state
+          PYTHON
+      - if: failure()
+        run: docker compose logs --no-color --tail 60
       - if: always()
         run: docker compose down
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
