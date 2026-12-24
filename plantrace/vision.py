@@ -60,9 +60,6 @@ def features(a):
     return np.stack((s, m, long, spread(s, 11), spread(m, 24), spread(long, 50)), -1)
 
 
-SYNTHETIC_BETA = [4.756, -1.29764, 0.912, 8.1645, 12.96474, 9.22812, -31.0644]
-
-
 # Fitted on the ten training images in docs/quality/pilot, verified in CI.
 BETA = [1.32446, 1.55391, 4.03375, 0.56322, 2.26119, 5.6185, -10.93299]
 

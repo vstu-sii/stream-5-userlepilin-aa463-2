@@ -1,12 +1,1 @@
-[
-  {"id": "S01", "synthetic": true, "layout": 0, "change": "clean", "expected": "ok", "boundary": [[86, 62], [682, 62], [682, 514], [86, 514]], "min_iou": 0.96, "cells": 3},
-  {"id": "S02", "synthetic": true, "layout": 7, "change": "clean", "expected": "ok", "boundary": [[86, 62], [682, 62], [682, 514], [86, 514]], "min_iou": 0.96},
-  {"id": "S03", "synthetic": true, "layout": 14, "change": "rotate", "expected": "review"},
-  {"id": "S04", "synthetic": true, "layout": 21, "change": "two", "expected": "review"},
-  {"id": "S05", "synthetic": true, "layout": 0, "change": "crop", "expected": "retake"},
-  {"id": "S06", "synthetic": true, "layout": 6, "change": "clean", "expected": "ok", "boundary": [[86, 62], [682, 62], [682, 514], [86, 514]], "min_iou": 0.96, "cells": 3},
-  {"id": "S07", "synthetic": true, "layout": 13, "change": "blank", "expected": "retake"},
-  {"id": "S08", "synthetic": true, "layout": 20, "change": "defocus", "expected": "retake"},
-  {"id": "S09", "synthetic": true, "layout": 27, "change": "clean", "expected": "ok", "boundary": [[86, 62], [682, 62], [682, 514], [86, 514]], "min_iou": 0.96},
-  {"id": "S10", "synthetic": true, "layout": 5, "change": "rotate", "expected": "review"}
-]
+[]

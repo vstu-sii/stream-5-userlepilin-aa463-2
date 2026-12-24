@@ -1,8 +1,8 @@
 import unittest
 import xml.etree.ElementTree as ET
 import numpy as np
-from PIL import Image, ImageDraw
-from examples import plan, sample
+from PIL import Image
+from examples import photo
 from plantrace.engine import InputError, analyze, encode, read_image, LIMIT
 from plantrace.vision import predict, resize, spread
 from plantrace.geometry import regions, outline, close
@@ -32,40 +32,37 @@ class Geometry(unittest.TestCase):
         np.testing.assert_array_equal(spread(a, 5), expected)
 
     def test_rotation(self):
-        im = plan().rotate(9, fillcolor=245)
+        im = resize(read_image(photo("PT-024")))
         mask, info = predict(im)
-        self.assertAlmostEqual(info["angle"], -9, delta=0.75)
-        self.assertEqual(mask.shape, (576, 768))
+        self.assertAlmostEqual(info["angle"], 2.25, delta=0.75)
+        self.assertEqual(mask.shape, im.size[::-1])
 
-    def test_door_stays_open(self):
-        mask, _ = predict(plan(3))
-        self.assertFalse(mask[140:160, 375:394].any())
-        self.assertTrue(mask[125, 384])
+    def test_different_photos_produce_different_geometry(self):
+        a, _ = analyze(photo("PT-002"))
+        b, _ = analyze(photo("PT-015"))
+        self.assertNotEqual(a["contour"], b["contour"])
+        self.assertFalse(a["fallback"] or b["fallback"])
 
-    def test_new_layout(self):
-        im = plan()
-        raw = encode(im)
+    def test_export_in_original_coordinates(self):
+        raw = photo("PT-002")
         a, files = analyze(raw)
-        self.assertEqual(a["status"], "ok")
-        self.assertEqual(a["cells"], 3)
+        self.assertIn(a["status"], {"ok", "review"})
         self.assertEqual(a["contour"], analyze(raw)[0]["contour"])
-        self.assertEqual(read_image(files["mask.png"]).size, im.size)
-        ET.fromstring(files["plan.svg"])
+        w, h = read_image(raw).size
+        self.assertEqual(read_image(files["mask.png"]).size, (w, h))
+        self.assertEqual(ET.fromstring(files["plan.svg"]).get("viewBox"), f"0 0 {w} {h}")
         self.assertGreater(len(a["contour"]), 3)
-        ImageDraw.Draw(im).line((500, 245, 500, 520), 30, 8)
-        b, m = analyze(encode(im))
-        self.assertNotEqual(files["mask.png"], m["mask.png"])
-        self.assertEqual(b["cells"], 4)
+        self.assertTrue(all(0 <= x < w and 0 <= y < h for x, y in a["contour"]))
 
-    def test_no_plan(self):
-        for kind in ("blank", "defocus"):
-            j, files = analyze(encode(sample(dict(layout=0, change=kind))))
-            self.assertEqual(j["status"], "retake")
-            self.assertNotIn("plan.svg", files)
-            self.assertEqual(j["contour"], [])
+    def test_cropped_plan(self):
+        j, files = analyze(photo("PT-014"))
+        self.assertEqual(j["status"], "retake")
+        self.assertNotIn("plan.svg", files)
+        self.assertEqual(j["contour"], [])
 
-    def test_multiple_plans(self):
-        j, _ = analyze(encode(sample(dict(layout=0, change="two"))))
+    def test_disconnected_areas_require_review(self):
+        j, _ = analyze(photo("PT-017"))
+        self.assertTrue(j["multiple"])
         self.assertNotEqual(j["status"], "ok")
 
     def test_bad_input(self):

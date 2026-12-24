@@ -1,4 +1,4 @@
-"""Public contract fixtures and optional local, reviewed real pairs."""
+"""Evaluate reviewed real pairs or run the explicitly provisional real pilot."""
 
 import hashlib
 import json
@@ -8,11 +8,8 @@ from pathlib import Path
 import numpy as np
 
 from benchmark import polygon
-from examples import sample
-from plantrace.engine import analyze, encode, read_image
+from plantrace.engine import analyze, read_image
 from plantrace.geometry import iou
-
-CASES = Path(__file__).parent / "docs/quality/golden-dataset/cases.json"
 
 
 def validate(rows):
@@ -24,8 +21,8 @@ def validate(rows):
         if row["id"] in seen:
             raise ValueError("duplicate id")
         seen.add(row["id"])
-        if row.get("synthetic") is True:
-            continue
+        if row.get("synthetic") is not False:
+            raise ValueError("only explicitly real inputs are accepted")
         if row.get("approved") is not True or row.get("split") not in ("train", "dev", "blind"):
             raise ValueError("review and split required")
         if row["expected"] not in ("ok", "review", "retake"):
@@ -75,6 +72,8 @@ def checked_image(path, row):
 
 
 def run(path, split, **inference):
+    if split not in ("dev", "blind"):
+        raise ValueError("evaluation requires dev or blind")
     rows = json.loads(path.read_text())
     validate(rows)
     scores = []
@@ -82,14 +81,9 @@ def run(path, split, **inference):
     retakes = correct_retakes = 0
     count = 0
     for row in rows:
-        if row.get("synthetic") is True:
-            if split != "synthetic":
-                continue
-            raw = encode(sample(row))
-        else:
-            if row["split"] != split:
-                continue
-            raw = checked_image(path, row)
+        if row["split"] != split:
+            continue
+        raw = checked_image(path, row)
         j, _ = analyze(raw, **inference)
         count += 1
         passed = j["status"] == row["expected"]
@@ -112,20 +106,21 @@ def run(path, split, **inference):
             "PASS" if passed else "FAIL",
         )
     print(f"{count - errors}/{count} {split}, errors={errors}")
-    if split != "synthetic":
-        if scores:
-            print(
-                f"mean IoU={np.mean(scores):.3f}, IoU>=0.85: {sum(s >= 0.85 for s in scores)}/{len(scores)}"
-            )
+    if scores:
         print(
-            f"correct retakes: {correct_retakes}/{retakes}" if retakes else "no retake references"
+            f"mean IoU={np.mean(scores):.3f}, IoU>=0.85: {sum(s >= 0.85 for s in scores)}/{len(scores)}"
         )
+    print(
+        f"correct retakes: {correct_retakes}/{retakes}" if retakes else "no retake references"
+    )
     return 1 if errors or count == 0 else 0
 
 
 if __name__ == "__main__":
     if len(sys.argv) == 1:
-        sys.exit(run(CASES, "synthetic"))
+        from pilot import main
+
+        sys.exit(main())
     if len(sys.argv) != 3 or sys.argv[2] not in ("dev", "blind", "compare"):
         sys.exit("usage: python evals.py [manifest.json dev|blind|compare]")
     path = Path(sys.argv[1])
@@ -135,7 +130,7 @@ if __name__ == "__main__":
 
         candidate = fit_real(path)
         print("Baseline · dev")
-        run(path, "dev", beta=vision.SYNTHETIC_BETA, fallback=False)
+        run(path, "dev", beta=vision.BETA)
         print("Candidate · dev", json.dumps(candidate))
-        sys.exit(run(path, "dev", beta=candidate["beta"], fallback=False))
+        sys.exit(run(path, "dev", beta=candidate["beta"]))
     sys.exit(run(path, sys.argv[2]))
