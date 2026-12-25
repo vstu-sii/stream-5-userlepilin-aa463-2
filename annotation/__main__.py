@@ -39,7 +39,8 @@ def handler(store):
                 return self.respond({}, status=403)
             if self.path == "/rows":
                 return self.respond(
-                    {"rows": store.rows(), "fixed": store.fixed, "queue": review_queue(store.base)}
+                    {"rows": store.rows(), "fixed": store.fixed, "queue": review_queue(store.base),
+                     "zoneEditing": True}
                 )
             if self.path in ["/", "/review.css", "/review.js"]:
                 file = Path(__file__).with_name(self.path[1:] or "index.html")

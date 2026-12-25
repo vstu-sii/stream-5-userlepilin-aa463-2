@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 
-from annotation.store import Store, check_groups, review_queue, simple
+from annotation.store import Store, check_groups, review_queue, simple, zone_points
 from annotation.bundle import check
 from evals import checked_image, validate
 from plantrace.engine import read_image
@@ -100,6 +100,31 @@ class Review(unittest.TestCase):
             self.store.save(dict(self.row, action="draft", boundary=[[-1, 0]]))
         with self.assertRaises(ValueError):
             self.store.save(dict(self.row, action="draft", expected="retake"))
+
+    def test_zone_corners_roundtrip_keeps_contour_and_other_zone(self):
+        # Two areas of the existing dev image, edited only in this temporary store.
+        w, h = self.row["size"]
+        boxes = [[1, 1, w - 1, h // 4], [w // 2, h // 2, w - 1, h - 1]]
+        original = dict(self.row, unknown=boxes)
+        self.store.base = [original]
+        moved = zone_points(boxes[0])
+        moved[1][1] += 6
+        result = self.store.save(dict(original, action="draft", unknown=[moved, boxes[1]]))
+        self.assertEqual(self.open().rows()[0]["unknown"], [moved, boxes[1]])
+        self.assertEqual(result["boundary"], original["boundary"])
+        self.assertFalse(result["approved"])
+        self.assertEqual(original["unknown"][0][1], 1)
+        # A client that omits the field must preserve earlier edits.
+        omitted = {k: v for k, v in result.items() if k != "unknown"}
+        self.assertEqual(self.store.save(dict(omitted, action="draft"))["unknown"][0], moved)
+
+    def test_reject_invalid_zone_edits_before_writing(self):
+        self.store.base = [dict(self.row, unknown=[[1, 1, 20, 20]])]
+        for zones in ([], None, [[0, 0, 0, 4]], [[-1, 1, 3, 4]], [[[1, 1], [5, 5], [5, 1], [1, 5]]],
+                      [[[1, 1], [2, 1], [3, 1], [2, 5]]], [[1, 3, [1, 2], 6]]):
+            with self.subTest(zones=zones), self.assertRaises(ValueError):
+                self.store.save(dict(self.row, action="draft", unknown=zones))
+        self.assertFalse(self.store.state.exists())
 
     def test_unknown_listing_stays_unknown(self):
         decision = dict(self.row, action="approve", checked=True, balcony="excluded")

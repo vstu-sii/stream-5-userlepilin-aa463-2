@@ -64,6 +64,18 @@ def simple(poly):
     return True
 
 
+def zone_points(zone):
+    """Read a draft rectangle or the four independent corners of an edited zone."""
+    if not isinstance(zone, list) or len(zone) != 4:
+        raise ValueError("У зоны должно быть четыре угла")
+    if all(type(v) is int for v in zone):
+        x, y, u, v = zone
+        if x >= u or y >= v:
+            raise ValueError("Пустая спорная зона")
+        return [[x, y], [u, y], [u, v], [x, v]]
+    return zone
+
+
 def geometry(row, final):
     w, h = row["size"]
 
@@ -80,6 +92,16 @@ def geometry(row, final):
             raise ValueError("Проверьте число точек и отрезков")
     for p in row["boundary"]:
         point(p)
+    zones = row.get("unknown", [])
+    if not isinstance(zones, list) or len(zones) > 500:
+        raise ValueError("Проверьте число спорных зон")
+    for zone in zones:
+        corners = zone_points(zone)
+        for p in corners:
+            point(p)
+        # Clockwise in photo coordinates. Reject folded or flattened corners.
+        if any(orient(corners[i - 2], corners[i - 1], p) <= 0 for i, p in enumerate(corners)):
+            raise ValueError("Углы спорной зоны пересекаются или лежат на одной линии")
     for a, b in row["walls"]:
         point(a)
         point(b)
@@ -208,6 +230,11 @@ class Store:
         if final and (body.get("checked") is not True or body.get("groups") is not True):
             raise ValueError("Нужна личная проверка геометрии и групп")
         r = old | {k: body[k] for k in EDITABLE}
+        if "unknown" in body:
+            zones = body["unknown"]
+            if not isinstance(zones, list) or len(zones) != len(old.get("unknown", [])):
+                raise ValueError("Число спорных зон изменилось. Обновите страницу")
+            r["unknown"] = zones
         for k in TEXT:
             if not isinstance(r[k], str) or len(r[k]) > 1200:
                 raise ValueError("Проверьте текстовые поля")
