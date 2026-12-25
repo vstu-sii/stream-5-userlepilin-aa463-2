@@ -115,7 +115,7 @@ function setView(showOriginal){
   if(!plain)bar.style.height='';
   canvas.style.cursor='';
   eye.classList.toggle('plain',plain);
-  $('eyeLabel').textContent=plain?'Показать разметку':'Скрыть разметку';
+  eye.setAttribute('aria-label',plain?'Показать разметку':'Скрыть разметку');
   canvas.classList.toggle('viewing',plain);
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=plain||(b.dataset.mode==='unknown'&&!zoneEditing);
   $('undo').disabled=plain||!edits.length;

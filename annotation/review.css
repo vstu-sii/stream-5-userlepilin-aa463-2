@@ -54,8 +54,8 @@ select{padding-right:22px}
 section{padding:15px 18px 12px;gap:12px}
 .tools{flex-wrap:wrap}
 #eye{
-  width:183px;height:36px;padding:0 10px;gap:9px;justify-content:flex-start;
-  font-size:13px;font-weight:540;background:#f2f6ff;border-color:#dce7f9;color:#174d99;
+  width:42px;height:36px;padding:0;flex:none;
+  background:#f2f6ff;border-color:#dce7f9;color:#174d99;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none
 }
 #eye:enabled:hover{background:#e9f1ff;border-color:#c6d8f7}
@@ -64,8 +64,6 @@ section{padding:15px 18px 12px;gap:12px}
 #eye svg{width:26px;height:24px;stroke-width:2;color:#2268cb}
 #eye.plain svg{color:currentColor}
 #eye>*{pointer-events:none}
-.eyeCopy{display:flex;flex-direction:column;text-align:left;line-height:16px}
-#eyeHelp{font-size:10.5px;line-height:12px;opacity:.83;font-weight:430}
 #eye .eyeOpen,#eye .eyeClosed{transform-origin:16px 13px;transition:transform .14s ease,opacity .1s ease}
 #eye .eyeClosed,#eye.plain .eyeOpen{transform:scaleY(.1);opacity:0}
 #eye.plain .eyeClosed{transform:scaleY(1);opacity:1}
@@ -167,11 +165,11 @@ dialog p,.guideSteps{color:#50515a;font-size:13.5px}
 @media(max-width:1130px){
   :root{--side:154px}
   .brand{padding-left:13px}section{padding:14px 10px 10px}.tools{gap:5px}
-  .group button{width:30px}#eye{width:170px;padding:0 6px;gap:6px}.scroll{padding-left:16px;padding-right:16px}
+  .group button{width:30px}.scroll{padding-left:16px;padding-right:16px}
   #list button{gap:8px;padding:6px}#list img{width:25px;height:29px}
 }
 @media(max-width:980px){
-  .tools{justify-content:center}.tools .grow{display:none}#eye{flex-basis:100%;justify-content:center}
+  .tools{justify-content:center}.tools .grow{display:none}
   #size{display:none}
 }
 @media(max-width:820px){
