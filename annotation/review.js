@@ -1,9 +1,10 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const eye=$('eye');
 const fields = ['expected','split','apartment','series','source','edge','note'];
 let rows=[], queue=[], fixed={}, row, image, edits=[], start, drag, point, zoom=1, dirty=false, busy=false;
-let original=false, holding=false, filterValue=$('filter').value;
+let original=false, holding=false, eyePress=null, filterValue=$('filter').value;
 let viewWidth=0, viewHeight=0, drawing=false, pendingMove=null;
 let zoneEditing=false;
 const visible={boundary:true,unknown:true};
@@ -80,6 +81,7 @@ function ready(){
   }
   $('context').textContent=row.note.trim()||row.edge.trim()||'Сверь план с оригиналом.';
   $('draft').disabled=busy||!dirty||!image;
+  eye.disabled=busy||!image;
   $('undo').disabled=!edits.length||original||holding;
   $('clear').disabled=!canClear();
   const need=!image?'Загружаю снимок…':
@@ -107,9 +109,13 @@ function changed(what='shape'){
 function setView(showOriginal){
   original=showOriginal;
   const plain=original||holding;
+  // Keep a wrapped legend from resizing or shifting the photo during comparison.
+  const bar=$('legend');
+  if(plain&&!bar.style.height)bar.style.height=bar.getBoundingClientRect().height+'px';
+  if(!plain)bar.style.height='';
   canvas.style.cursor='';
-  $('original').setAttribute('aria-pressed',String(plain));
-  $('markup').setAttribute('aria-pressed',String(!plain));
+  eye.classList.toggle('plain',plain);
+  $('eyeLabel').textContent=plain?'Показать разметку':'Скрыть разметку';
   canvas.classList.toggle('viewing',plain);
   for(const b of document.querySelectorAll('[data-mode]'))b.disabled=plain||(b.dataset.mode==='unknown'&&!zoneEditing);
   $('undo').disabled=plain||!edits.length;
@@ -147,7 +153,7 @@ function load(r){
   $('metadata').open=$('extras').open=false;
   $('extras').parentElement.scrollTop=0;
   drawing=row.boundary.length<3;
-  pendingMove=null;holding=false;
+  pendingMove=eyePress=null;holding=false;
   for(const name of ['walls','negative'])document.querySelector('[data-mode='+name+']').hidden=row.split!=='train';
   $('title').textContent=row.id;$('size').textContent=row.size.join(' × ')+' px';
   for(const name of fields)$(name).value=row[name];
@@ -334,7 +340,7 @@ function setMode(mode){
   if(mode==='unknown'&&!zoneEditing)return;
   if(Object.hasOwn(visible,mode))visible[mode]=true;
   canvas.style.cursor='';
-  start=null;$('tool').value=mode;$('tip').textContent=tips[mode];canvas.title=tips[mode];
+  start=null;$('tool').value=mode;$('tip').textContent=tips[mode];
   layerControls();draw();
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
@@ -387,15 +393,45 @@ function galleryGrid(){
 $('backGallery').onclick=$('candidate').onclick=galleryGrid;
 $('closeGallery').onclick=()=>$('gallery').close();
 $('gallery').onclose=()=>{$('current').replaceChildren();$('others').replaceChildren()};
-$('original').onclick=()=>setView(true);
-$('markup').onclick=()=>setView(false);
+// Show the other view immediately. A tap keeps it, a hold only previews it.
+eye.onpointerdown=e=>{
+  if(eye.disabled||!e.isPrimary||e.button!==0||eyePress||holding||drag!=null)return;
+  eye.setPointerCapture(e.pointerId);
+  eyePress={id:e.pointerId,at:e.timeStamp,previous:original};
+  setView(!original);
+};
+function cancelEye(){
+  if(!eyePress)return;
+  const {previous}=eyePress;
+  eyePress=null;setView(previous);
+}
+eye.onpointerup=e=>{
+  if(e.pointerId!==eyePress?.id)return;
+  const b=eye.getBoundingClientRect();
+  const inside=e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;
+  if(!inside||e.timeStamp-eyePress.at>=280)cancelEye();
+  else eyePress=null;
+};
+eye.onpointercancel=eye.onlostpointercapture=e=>{if(e.pointerId===eyePress?.id)cancelEye()};
+eye.oncontextmenu=e=>e.preventDefault();
+eye.onclick=e=>{
+  // Mouse and touch already switched on pointerdown. Preserve keyboard and assistive clicks.
+  if(e.detail===0&&!eyePress&&!holding&&drag==null)setView(!original);
+};
+canvas.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||original||holding)return;
+  const dx=4*(e.offsetX/viewWidth-.5),dy=2*(e.offsetY/viewHeight-.5);
+  $('pupil').setAttribute('transform',`translate(${dx.toFixed(1)} ${dy.toFixed(1)})`);
+});
+canvas.onpointerleave=()=>$('pupil').removeAttribute('transform');
 const release=()=>{if(holding){holding=false;setView(original)}};
-window.addEventListener('blur',release);
+window.addEventListener('blur',()=>{cancelEye();release()});
 document.addEventListener('keyup',e=>{if(e.code==='Space')release()});
 document.addEventListener('keydown',e=>{
+  if(eyePress){if(e.key==='Escape')cancelEye();return}
   if($('guide').open || $('gallery').open || e.target.matches('input,textarea,select') || busy)return;
-  if(e.code==='Space'&&!e.target.matches('button,summary')&&!original&&drag==null){
-    e.preventDefault();holding=true;setView(false);return;
+  if(e.code==='Space'&&(e.target===eye||!e.target.matches('button,summary'))&&!original&&drag==null){
+    e.preventDefault();if(!e.repeat){holding=true;setView(false)}return;
   }
   if(e.key==='Escape'&&drag==null){start=null;if($('tool').value==='unknown')setMode('boundary');else draw()}
   if(e.key==='ArrowRight'&&drag==null)$('next').click();

@@ -19,10 +19,16 @@
 <div id="list"></div></nav>
 <section>
 <div class="bar tools">
-<div class="segment views" role="group" aria-label="Вид плана">
-<button id="original" aria-pressed="false" title="Исходный снимок · удерживай пробел">Оригинал</button>
-<button id="markup" aria-pressed="true" title="Снимок с разметкой">Разметка</button>
-</div>
+<button id="eye" aria-labelledby="eyeLabel" aria-describedby="eyeHelp" aria-keyshortcuts="Space" disabled>
+<svg aria-hidden="true" viewBox="0 0 32 26">
+<g class="eyeOpen">
+<path d="M2 13C8 2 24 2 30 13C24 24 8 24 2 13Z"/>
+<g id="pupil"><circle cx="16" cy="13" r="5"/><circle cx="14.5" cy="11.5" r="1.4"/></g>
+</g>
+<path class="eyeClosed" d="M3 11C10 20 22 20 29 11M7 15l-2 3m8-1-1 4m7-4 1 4m5-6 2 3"/>
+</svg>
+<span class="eyeCopy"><span id="eyeLabel">Скрыть разметку</span><span id="eyeHelp">Удерживай для сверки</span></span>
+</button>
 <div class="grow"></div>
 <div id="tool" class="group" role="group" aria-label="Инструмент">
 <button data-mode="boundary" title="Контур" aria-label="Контур" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM7 5h10M7 19h10M5 7v10M19 7v10"/></svg></button><button data-mode="walls" title="Стена" aria-label="Стена" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 16 16 5m-8 14L19 8M3 14l7 7M14 3l7 7"/></svg></button><button data-mode="negative" title="Помеха" aria-label="Помеха" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM5 11l6-6m-6 13L18 5m-5 14 6-6"/></svg></button><button data-mode="delete" title="Удалить точку или отрезок" aria-label="Удалить точку или отрезок" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 14 10-10 7 7-9 9H8l-5-5z M8 9l7 7m-4 4h10"/></svg></button>
@@ -32,7 +38,7 @@
 <div class="grow"></div>
 <div class="group"><button id="minus" title="Уменьшить" aria-label="Уменьшить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="fit" title="Вписать в окно" aria-label="Вписать в окно"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="plus" title="Увеличить" aria-label="Увеличить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
 </div>
-<div id="viewport"><canvas id="canvas" aria-label="План квартиры"></canvas></div>
+<div id="viewport"><canvas id="canvas" aria-label="План квартиры" aria-describedby="tip"></canvas></div>
 <div id="legend">
 <span id="lineKey" class="layer">
 <button data-eye="boundary" aria-pressed="true" aria-label="Видимость контура" title="Скрыть контур"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button>
@@ -101,7 +107,8 @@
 </dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="bar"><h2 id="guideTitle">Как проверить план</h2><div class="grow"></div><button id="dismiss" title="Закрыть" aria-label="Закрыть"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <ol class="guideSteps">
-<li><strong>Проверь общий контур.</strong> Пробел показывает оригинал, глазок скрывает один слой. Веди синюю линию по внутреннему краю наружных стен, через вход продолжай линию стены. Комнаты отдельно не обводи.</li>
+<li><strong>Сравни с оригиналом.</strong> Нажми глазок над планом, чтобы переключить вид. Удерживай глазок или пробел для быстрой сверки. Глазки снизу скрывают слои по отдельности.</li>
+<li><strong>Проверь общий контур.</strong> Веди синюю линию по внутреннему краю наружных стен, через вход продолжай линию стены. Комнаты отдельно не обводи.</li>
 <li><strong>Выбери результат.</strong> UC1 — план понятен. UC2 — есть спорные места. UC3 — без другого снимка нельзя восстановить границу, контур пустой.</li>
 <li><strong>Сверь спорные зоны.</strong> Нажми на жёлтый пунктир и перетащи нужный угол. Чтобы сдвинуть зону целиком, тяни за середину. Вернись к синей линии кнопкой «Контур квартиры». Отдельно укажи, где балкон.</li>
 <li><strong>Сравни планы.</strong> Проверь совпадения комнат и проходов, в том числе зеркальные. Не знаешь код квартиры, серии или источника — оставь поле пустым.</li>
