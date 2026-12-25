@@ -55,6 +55,8 @@ def prepare():
         records = []
         for row in rows:
             record = {key: row[key] for key in keep}
+            # Use the short catalog category, never the free-form reviewer note.
+            record["edge"] = next(r["edge"] for r in store.base if r["id"] == row["id"])
             for key, table in groups.items():
                 value = " ".join(row[key].casefold().split())
                 record[key] = table.setdefault(value, str(len(table) + 1)) if value else ""

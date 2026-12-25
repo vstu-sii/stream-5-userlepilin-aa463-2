@@ -195,3 +195,18 @@ class Review(unittest.TestCase):
             for fn in (validate, check_groups):
                 with self.assertRaises(ValueError):
                     fn([first, changed])
+
+
+class ReviewedDataset(unittest.TestCase):
+    def test_reference_set(self):
+        path = Path("docs/quality/golden-dataset/cases.json")
+        counts = check(path)
+        rows = json.loads(path.read_text())
+        self.assertEqual(set(counts), {"UC1", "UC2", "UC3"})
+        self.assertEqual({r["split"] for r in rows}, {"dev", "blind"})
+        for r in rows:
+            with self.subTest(photo=r["id"]):
+                self.assertTrue(r["edge"].strip())
+                self.assertNotIn("note", r)
+                self.assertTrue(all(not value or value.isdecimal()
+                                    for value in (r["apartment"], r["source"], r["series"])))

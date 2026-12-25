@@ -1,6 +1,6 @@
 # Локальное приложение и публичный стенд
 
-В корне ЛР2 выполняем `docker compose up -d --build --wait --wait-timeout 90`. Файл compose.yaml подключает compose.dev.yml. Запускаем обработчик и внутренний журнал. Команда `docker compose ps` должна показать healthy у обоих. Запрос `curl -fsS http://127.0.0.1:8874/health` возвращает ready=true и trace-real-2.1. Порт на Mac меняется через PLANTRACE_PORT. Одновременно обе лабораторные на одном порту запустить нельзя. Завершаем через `docker compose down`, том журнала сохраняется.
+Проект Compose называется `plantrace`. Сервисы `plantrace` и `journal` используют сеть проекта. База лежит в томе `plantrace_history`. В корне выполняем `docker compose up -d --build --wait --wait-timeout 90`. Файл compose.yaml подключает compose.dev.yml. Запускаем обработчик и внутренний журнал. Команда `docker compose ps` должна показать healthy у обоих. Запрос `curl -fsS http://127.0.0.1:8874/health` возвращает ready=true и trace-real-2.1. Порт на Mac меняется через PLANTRACE_PORT. Одновременно обе лабораторные на одном порту запустить нельзя. Завершаем через `docker compose down`, том журнала сохраняется.
 
 Workflow на PR проверяет C4, тесты, пилот, CLI, Compose и отправку трёх реальных WebP в локальный API. Повторная проверка на работающем стенде — `python smoke_api.py`. После успешного запуска на main образ доступен семь дней как артефакт. При сбое берём предыдущий проверенный образ. Автоматической публикации сайта нет.
 

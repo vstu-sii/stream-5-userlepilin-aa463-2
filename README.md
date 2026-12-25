@@ -50,4 +50,10 @@ python diagnostics.py
 
 Обучение, обработка и замеры используют только реальные фото и сканы. `python evals.py` без параметров воспроизводит пилот. Для [проверенных пар](docs/quality/golden-dataset/) явно указываем путь и раздел. [Пилот](docs/quality/pilot/labels.json) включает 10 train и 11 dev. На десяти черновых контурах получили IoU 0,7808 и 5/10 при пороге 0,85. Цель 8/10 пока не достигнута. [Сравнение и ошибки](docs/experiments/lab2.md#пилот-на-фотографиях).
 
-В полном локальном каталоге 50 фотографий и сканов. Из них 40 кандидатов для проверки вне train. Пока набор для сдачи пуст. Текущее число личных подтверждений на Mac показывает `python -m annotation check`. Нужны проверка происхождения и совпадений, проверка разметки, независимая оценка и отдельный набор для сдачи. [Порядок сверки и экспорта](docs/quality/golden-dataset-plan.md). Интервью и [внешнее прохождение UC](docs/use-cases/protocol.md) не проводились.
+В [golden dataset](docs/quality/golden-dataset/README.md) собрали [30 подтверждённых пар](docs/quality/golden-dataset/cases.json) из 50 реальных снимков. UC1 — 7, UC2 — 22, UC3 — 1. Одиннадцать вошли в dev, 19 отложили для blind. Проверка состава в CI и локально
+
+```sh
+python -m annotation.bundle --check docs/quality/golden-dataset/cases.json
+```
+
+[Путь запроса с вызовом классификатора](docs/ai-pipeline.md) · [Порядок отбора](docs/quality/golden-dataset-plan.md). Оценку на blind, интервью и [внешнее прохождение UC](docs/use-cases/protocol.md) пока не проводили.
