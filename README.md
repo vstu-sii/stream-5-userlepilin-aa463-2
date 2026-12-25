@@ -1,5 +1,11 @@
 # Plantrace · БЗ28
 
+## Инфраструктура · работа 4
+
+[Staging и выпуск](docs/environments.md) · [Дашборд](monitoring/staging.html) · [A/B](docs/experiments/lab4.md) · [Стоимость](docs/ml-cost.md) · [Модель](docs/ml-changes.md) · [Требования v3](docs/use-cases/requirements-v3.md) · [MVP](docs/mvp-scope.md) · [Остаток](docs/burndown.md) · [Приёмки](docs/acceptance.md).
+
+Локальный staging прошёл три API-запроса и четыре браузерных сценария. CI проверяет все 11 dev, 19 blind сохранены до заморозки. Выкладка на сервер ещё не включена.
+
 ## MVP · работа 3
 
 [Запуск и сквозной тест](docs/agent-workflow.md) · [измерения](docs/experiments/lab3.md) · [ошибки](docs/quality/eval-report-1.md) · [требования v2](docs/use-cases/requirements-v2.md) · [следующий спринт](docs/iteration-notes.md).
