@@ -1,0 +1,18 @@
+@startuml
+entity run {
+ * id : TEXT <<PK>>
+ --
+ * created_utc : TEXT
+ * model : TEXT
+ * status : TEXT
+ * elapsed_ms : REAL
+ * stability : REAL
+}
+entity reason {
+ * run_id : TEXT <<PK,FK>>
+ * position : INTEGER <<PK>>
+ --
+ * description : TEXT
+}
+run ||--|{ reason : объясняется
+@enduml

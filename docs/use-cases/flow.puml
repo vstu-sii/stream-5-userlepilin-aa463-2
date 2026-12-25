@@ -1,0 +1,16 @@
+@startuml
+left to right direction
+actor "Риелтор" as User
+rectangle Plantrace {
+ usecase "UC1 Сверить и сохранить схему" as Verify
+ usecase "UC2 Проверить спорную границу" as Review
+ usecase "UC3 Заменить плохой снимок" as Retry
+ usecase "Получить наложение" as Overlay
+}
+User --> Verify
+User --> Review
+User --> Retry
+Verify ..> Overlay : <<include>>
+Review ..> Overlay : <<include>>
+Retry ..> Overlay : <<extend>>\nграница не найдена
+@enduml
