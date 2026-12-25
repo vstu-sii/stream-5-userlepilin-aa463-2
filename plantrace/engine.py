@@ -98,11 +98,12 @@ def trace(image, beta):
     return mask, info, area, stats
 
 
-def analyze(raw, *, beta=BETA):
+def analyze(raw, *, beta=BETA, long_side=768):
     start = time.perf_counter()
     source = read_image(raw)
     w, h = source.size
-    image = resize(source)
+    size = tuple(max(1, round(n * long_side / max(source.size))) for n in source.size)
+    image = resize(source, size)
     mask, info, area, stats = trace(image, beta)
     polygon = outline(area)
     flags = []

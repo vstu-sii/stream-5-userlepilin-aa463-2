@@ -22,6 +22,27 @@ CASES = ROOT / "docs/quality/golden-dataset/cases.json"
 MIN_IOU = 0.85
 
 
+def score(item, result, files):
+    status = result["status"]
+    case = dict(id=item["id"], uc=item["uc"], edge=item["edge"],
+                expected=item["expected"], actual=status, size=item["size"],
+                elapsed_ms=result["elapsed_ms"], llm_calls=0, tokens=0,
+                svg="plan.svg" in files, reasons=result["reasons"])
+    case["status_ok"] = status == item["expected"]
+    if item["boundary"]:
+        size = tuple(item["size"])
+        ref = polygon(size, item["boundary"])
+        pred = polygon(size, result["contour"]) if result["contour"] else np.zeros_like(ref)
+        union = (pred | ref).sum()
+        case.update(iou=float((pred & ref).sum() / union),
+                    missed=float((ref & ~pred).sum() / ref.sum()),
+                    excess=float((pred & ~ref).sum() / ref.sum()))
+        case["passed"] = case["status_ok"] and case["svg"] and case["iou"] >= MIN_IOU
+    else:
+        case["passed"] = case["status_ok"] and not case["svg"] and not result["contour"]
+    return case
+
+
 def collect():
     check(CASES)
     samples = []
@@ -30,24 +51,7 @@ def collect():
             continue
         raw = checked_image(CASES, item)
         result, files = analyze(raw)
-        status = result["status"]
-        case = dict(id=item["id"], uc=item["uc"], edge=item["edge"],
-                    expected=item["expected"], actual=status, size=item["size"],
-                    elapsed_ms=result["elapsed_ms"], llm_calls=0, tokens=0,
-                    svg="plan.svg" in files, reasons=result["reasons"])
-        case["status_ok"] = status == item["expected"]
-        if item["boundary"]:
-            size = tuple(item["size"])
-            ref = polygon(size, item["boundary"])
-            pred = polygon(size, result["contour"]) if result["contour"] else np.zeros_like(ref)
-            union = (pred | ref).sum()
-            case.update(iou=float((pred & ref).sum() / union),
-                        missed=float((ref & ~pred).sum() / ref.sum()),
-                        excess=float((pred & ~ref).sum() / ref.sum()))
-            case["passed"] = case["status_ok"] and case["svg"] and case["iou"] >= MIN_IOU
-        else:
-            case["passed"] = case["status_ok"] and not case["svg"] and not result["contour"]
-        samples.append(case)
+        samples.append(score(item, result, files))
     return samples
 
 

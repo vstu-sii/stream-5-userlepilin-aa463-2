@@ -2,13 +2,14 @@
 
 import base64
 import json
+import os
 import urllib.request
 from xml.etree import ElementTree
 
 from examples import photo
 from plantrace.engine import VERSION
 
-URL = "http://127.0.0.1:8874"
+URL = "http://127.0.0.1:" + str(int(os.getenv("PLANTRACE_PORT", "8874")))
 
 
 def main():

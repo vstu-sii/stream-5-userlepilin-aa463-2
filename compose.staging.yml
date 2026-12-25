@@ -1,0 +1,8 @@
+name: plantrace-staging
+services:
+  plantrace:
+    image: plantrace:${RELEASE_TAG:-staging}
+    restart: on-failure:3
+  journal:
+    image: plantrace:${RELEASE_TAG:-staging}
+    restart: on-failure:3
