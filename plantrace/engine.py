@@ -4,10 +4,10 @@ import time
 
 from PIL import Image, ImageDraw, ImageOps
 
-from .geometry import morph, outline, reconstruct
-from .vision import predict, resize
+from .geometry import iou, morph, outline, reconstruct, recover
+from .vision import BETA, SYNTHETIC_BETA, layers, resize
 
-VERSION = "trace-logit-2"
+VERSION = "trace-real-2"
 LIMIT = 8 * 1024 * 1024
 
 
@@ -55,26 +55,76 @@ def svg(size, contour, mask):
     )
 
 
-def analyze(raw):
+def clipped(mask):
+    """Substantial wall support along both opposite frame edges suggests a crop."""
+    for axis in (mask, mask.T):
+        threshold = len(axis) * 0.10
+        if axis[:, :3].any(1).sum() > threshold and axis[:, -3:].any(1).sum() > threshold:
+            return True
+    return False
+
+
+def trace(image, beta):
+    mask, axes, info = layers(image, beta)
+    area, stats = reconstruct(axes)
+    if stats["cells"] < 2 and info["diagonal_pixels"]:
+        combined, details = reconstruct(mask)
+        if details["cells"] >= 2:
+            area, stats = combined, details
+    missing = (mask & ~morph(area, 28, True)).sum()
+    info["recovered"] = False
+    # Keep a credible primary contour. Only retry if the two scales disagree
+    # on most of their union, or there are too few enclosed cells.
+    uncertain = stats["cells"] < 2 or stats["stability"] < 0.5
+    if uncertain and missing > 0.20 * mask.sum() and not clipped(mask):
+        # A detached table must not replace the original flat. Require overlap.
+        for strokes in (axes, mask):
+            candidate, count, multiple = recover(strokes)
+            if (count < 2 or candidate.sum() <= 1.12 * area.sum()
+                    or (candidate & area).sum() < 0.65 * area.sum() or not outline(candidate)):
+                continue
+            stats = dict(cells=count, multiple=multiple or stats["multiple"],
+                         stability=round(min(stats["stability"], iou(area, candidate)), 4),
+                         closure_px=19)
+            area = candidate
+            info["recovered"] = True
+    return mask, info, area, stats
+
+
+def analyze(raw, *, beta=BETA, fallback=True):
     start = time.perf_counter()
     source = read_image(raw)
     w, h = source.size
     image = resize(source)
-    mask, info = predict(image)
-    area, stats = reconstruct(mask)
+    mask, info, area, stats = trace(image, beta)
     polygon = outline(area)
     flags = []
+    used_backup = False
+    if fallback and not clipped(mask) and (not polygon or stats["cells"] < 2 or area.mean() < 0.065):
+        other, meta, fill, counts = trace(image, SYNTHETIC_BETA)
+        path = outline(fill)
+        if path and counts["cells"] >= 2 and fill.mean() >= 0.065 and not clipped(other):
+            mask, info, area, stats, polygon = other, meta, fill, counts, path
+            used_backup = True
     cells = stats["cells"]
     if min(w, h) < 160 or max(w, h) < 320 or max(w, h) > 4 * min(w, h):
         flags.append("Мало деталей. Снимите весь лист крупнее")
+    if clipped(mask):
+        flags.append("Стены упираются в противоположные края кадра. Снимите весь лист с полями")
     if mask.mean() > 0.25:
         flags.append("Слишком много штрихов. Уберите фон и тени")
     if not polygon or area.mean() < 0.065 or cells < 2:
-        flags.append("Не выделены граница и перегородки. Снимите план целиком и в фокусе")
+        flags.append(
+            "Не выделены граница и перегородки. Снимите план целиком и в фокусе"
+        )
     if flags:
         status = "retake"
         polygon = []
     else:
+        if used_backup:
+            flags.append("Контур восстановлен резервным классификатором. Сверьте все комнаты")
+        if info["recovered"]:
+            flags.append("Контур расширен по внутренним областям. Проверьте общие коридоры и лоджии")
         if info["table"]:
             flags.append("Отделена сетка таблицы. Сверьте её с планом")
         if info["diagonal_pixels"] > 160:
@@ -115,6 +165,7 @@ def analyze(raw):
         files["plan.svg"] = svg(source.size, contour, walls).encode()
     report = dict(
         model=VERSION,
+        fallback=used_backup,
         status=status,
         reasons=flags,
         source_px=[w, h],

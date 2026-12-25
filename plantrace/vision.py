@@ -55,20 +55,24 @@ def features(a):
     return np.stack((s, m, long, spread(s, 11), spread(m, 24), spread(long, 50)), -1)
 
 
-BETA = [4.756, -1.29764, 0.912, 8.1645, 12.96474, 9.22812, -31.0644]
+SYNTHETIC_BETA = [4.756, -1.29764, 0.912, 8.1645, 12.96474, 9.22812, -31.0644]
 
 
-def classify(a):
+# Fitted on the ten training images in docs/quality/pilot, verified in CI.
+BETA = [1.32446, 1.55391, 4.03375, 0.56322, 2.26119, 5.6185, -10.93299]
+
+
+def classify(a, beta=BETA):
     x = features(a)[a]
-    return x @ np.array(BETA[:-1], dtype="f") + BETA[-1]
+    return x @ np.array(beta[:-1], dtype="f") + beta[-1]
 
 
-def segment(image):
+def segment(image, beta=BETA):
     dark = contrast(image)
 
     def directional(a):
         res = np.zeros_like(a)
-        res[a] = classify(a) > -1.0
+        res[a] = classify(a, beta) > -1.0
         return res
 
     return directional(dark) | directional(dark.T).T
@@ -96,22 +100,22 @@ def deskew_angle(dark):
     return float(best) if abs(best) >= 2 and score(best) > score(0) * 1.06 else 0.0
 
 
-def orthogonal(image):
+def orthogonal(image, beta=BETA):
     angle = deskew_angle(contrast(image))
     if not angle:
-        return segment(image), {"angle": 0.0}
+        return segment(image, beta), {"angle": 0.0}
     framed = Image.fromarray(np.pad(np.array(image), 128, mode="edge"))
     rot = framed.rotate(angle, Image.Resampling.BICUBIC, fillcolor=255)
-    aligned = Image.fromarray(segment(rot))
+    aligned = Image.fromarray(segment(rot, beta))
     original = np.asarray(aligned.rotate(-angle))[128:-128, 128:-128]
     return original, {"angle": angle}
 
 
-def diagonal(image, angle):
+def diagonal(image, angle, beta=BETA):
     """Reuse the learned filter at 45 degrees. Keep only actual ink pixels."""
     a = 45 + angle
     rot = image.rotate(a, Image.Resampling.BICUBIC, expand=True, fillcolor=255)
-    back = Image.fromarray(segment(rot)).rotate(-a)
+    back = Image.fromarray(segment(rot, beta)).rotate(-a)
     x, y = (back.width - image.width) // 2, (back.height - image.height) // 2
     return np.asarray(back)[y : y + image.height, x : x + image.width] & contrast(image)
 
@@ -141,8 +145,13 @@ def partition(mask):
     return clean, True
 
 
-def predict(image):
-    walls, info = orthogonal(image)
-    extra = diagonal(image, info["angle"]) & ~walls
+def layers(image, beta=BETA):
+    walls, info = orthogonal(image, beta)
+    extra = diagonal(image, info["angle"], beta) & ~walls
     clean, table = partition(walls | extra)
-    return clean, dict(**info, diagonal_pixels=int(extra.sum()), table=table)
+    return clean, walls & clean, dict(**info, diagonal_pixels=int(extra.sum()), table=table)
+
+
+def predict(image, beta=BETA):
+    mask, _, info = layers(image, beta)
+    return mask, info

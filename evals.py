@@ -74,7 +74,7 @@ def checked_image(path, row):
     return raw
 
 
-def run(path, split):
+def run(path, split, **inference):
     rows = json.loads(path.read_text())
     validate(rows)
     scores = []
@@ -90,7 +90,7 @@ def run(path, split):
             if row["split"] != split:
                 continue
             raw = checked_image(path, row)
-        j, _ = analyze(raw)
+        j, _ = analyze(raw, **inference)
         count += 1
         passed = j["status"] == row["expected"]
         if row["expected"] == "retake":
@@ -135,9 +135,7 @@ if __name__ == "__main__":
 
         candidate = fit_real(path)
         print("Baseline · dev")
-        run(path, "dev")
+        run(path, "dev", beta=vision.SYNTHETIC_BETA, fallback=False)
         print("Candidate · dev", json.dumps(candidate))
-        # CLI process only. Neither the service nor the tracked weights change.
-        vision.BETA = candidate["beta"]
-        sys.exit(run(path, "dev"))
+        sys.exit(run(path, "dev", beta=candidate["beta"], fallback=False))
     sys.exit(run(path, sys.argv[2]))

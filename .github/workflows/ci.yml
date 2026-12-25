@@ -31,12 +31,17 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: python evals.py
+      - run: python pilot.py
+      - run: python diagnostics.py
+      - run: docker compose config --quiet
       - run: |
           python examples.py /tmp/new.png
           python -m plantrace /tmp/new.png /tmp/output
           test -s /tmp/output/plan.svg
       - run: docker compose up -d --build --wait --wait-timeout 90
-      - run: curl --fail http://127.0.0.1:8874/health
+      - run: |
+          curl -fsS http://127.0.0.1:8874/health -o /tmp/health.json
+          python -c "import json; from plantrace.engine import VERSION; d=json.load(open('/tmp/health.json')); assert d['ready'] and d['model'] == VERSION"
       - run: |
           curl -fsS -H 'Content-Type: image/png' --data-binary @/tmp/new.png http://127.0.0.1:8874/v1/plans > /tmp/response.json
           python -c "import json; d=json.load(open('/tmp/response.json')); assert d['report']['status']=='ok' and len(d['files'])==3"

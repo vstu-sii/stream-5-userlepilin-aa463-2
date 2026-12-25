@@ -1,2 +1,3 @@
+name: plantrace-lab2
 include:
   - compose.dev.yml

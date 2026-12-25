@@ -158,7 +158,9 @@
               "stability",
               "elapsed_ms",
               "table",
-              "diagonal_pixels"
+              "diagonal_pixels",
+              "recovered",
+              "fallback"
             ],
             "properties": {
               "model": {
@@ -214,6 +216,12 @@
                 "type": "number"
               },
               "table": {
+                "type": "boolean"
+              },
+              "recovered": {
+                "type": "boolean"
+              },
+              "fallback": {
                 "type": "boolean"
               },
               "diagonal_pixels": {

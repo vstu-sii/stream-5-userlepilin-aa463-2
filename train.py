@@ -98,6 +98,13 @@ def fit_real(path):
     train = [r for r in rows if not r.get("synthetic") and r["split"] == "train"]
     if not train:
         raise ValueError("no reviewed training photos")
+    return fit_probes(path, train)
+
+
+def fit_probes(path, train):
+    """Separate low-level fitting from the approval policy for each experiment."""
+    if not train or any(r["split"] != "train" for r in train):
+        raise ValueError("training split required")
     groups = []
     for row in train:
         image = read_image(checked_image(path, row))
