@@ -9,10 +9,15 @@ import sys
 import urllib.request
 import uuid
 from pathlib import Path
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 from database import record
 from plantrace.engine import LIMIT, VERSION, InputError, analyze
+
+
+class LocalRequestHandler(WSGIRequestHandler):
+    # The single WSGI worker must not wait indefinitely on an idle connection.
+    timeout = 2
 
 
 def trace(run_id, operation, started, outcome):
@@ -62,7 +67,12 @@ def app(env, start):
         return reply("400 Bad Request", dict(error="Нужен непустой файл с Content-Length"))
     if size > LIMIT:
         return reply("413 Content Too Large", dict(error="Файл больше 8 МиБ"))
-    raw = env["wsgi.input"].read(size)
+    try:
+        raw = env["wsgi.input"].read(size)
+    except TimeoutError:
+        return reply("408 Request Timeout", dict(error="Загрузка прервалась. Повторите отправку"))
+    if len(raw) != size:
+        return reply("400 Bad Request", dict(error="Файл получен не полностью"))
     run_id = uuid.uuid4().hex
     started = time.perf_counter()
     try:
@@ -94,5 +104,6 @@ def app(env, start):
 
 
 if __name__ == "__main__":
-    with make_server(os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000")), app) as http:
+    with make_server(os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000")),
+                     app, handler_class=LocalRequestHandler) as http:
         http.serve_forever()
