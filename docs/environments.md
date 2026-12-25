@@ -11,14 +11,27 @@ export COMPOSE_FILE=compose.dev.yml:compose.staging.yml PLANTRACE_PORT=8876
 docker compose build plantrace
 docker compose up --no-build -d --wait --wait-timeout 90
 docker compose ps
+start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 python smoke_api.py
 python e2e.py
-docker compose logs --no-log-prefix plantrace | python monitoring/dashboard.py staging.html --gate
+docker compose logs --since "$start" --no-log-prefix plantrace | python monitoring/dashboard.py monitoring/staging.html --gate
 ```
 
 Оба контейнера используют образ plantrace:staging. Для команд Python нужны requirements.txt и [браузер](agent-workflow.md). На Mac использовали `PT_BROWSER_CHANNEL=chrome python e2e.py --output docs/experiments/staging-e2e.json`. Завершение в том же терминале — `docker compose down`, без удаления тома.
 
-25.12.2026 на 8876 оба контейнера healthy. Прошли три запроса smoke_api и [четыре браузерных прогона](experiments/staging-e2e.json). В [снимке дашборда](../monitoring/staging.html) семь цепочек, p95 суммы этапов 401 мс, ноль сигналов. Это локальное окно измерений. Для обновления повторяем последнюю команду. Контроль возвращает код 1 при незавершённой цепочке, ошибке, сумме свыше 2000 мс или ненулевом числе LLM-вызовов и токенов. Логи без спанов не включены в знаменатель.
+## Как читать дашборд
+
+25.12.2026 на 8876 оба контейнера healthy. Сохранили [отдельный E2E-прогон](experiments/staging-e2e.json) с четырьмя загрузками. Для [нового снимка дашборда](../monitoring/staging.html) в 14:13 МСК повторили только smoke_api.py с начала нового окна. Время в журнале контейнера указано в UTC.
+
+| Раздел | Источник | Наблюдение |
+|---|---|---|
+| Метрики HTTP | Считаем коды ответов сервера независимо от запуска модели | 3 загрузки, все 2xx. Одна успешная проверка готовности, 5xx нет |
+| Журнал HTTP | Отдельные строки доступа WSGI | POST /v1/plans в 11:13:31–33, код 200. Выводим время, маршрут, код и размер ответа, исключаем адрес клиента |
+| Трассы приложения | Два JSON-события с общим trace_id | 3 цепочки engine.analyze → journal.record. p95 суммы этапов 326,6 мс. Сигналов нет |
+
+При раннем отказе до вызова модели запрос остаётся в HTTP-журнале без спанов. Связать строку доступа с конкретным ID при параллельной работе по одному времени нельзя. Сумма этапов не включает сеть и кодирование ответа. Снимок показывает выбранное окно, долгосрочная доступность по нему неизвестна.
+
+В CI запускаем [проверку](../monitoring/dashboard.py) с --gate. Отсутствие записей HTTP или трасс, HTTP 5xx, неполная цепочка, ошибка этапа, сумма свыше 2000 мс или ненулевые счётчики LLM приводят к ненулевому коду выхода. [Тесты](../tests/test_infrastructure.py) проверяют независимость счётчиков и отказ журнала.
 
 ## Production
 

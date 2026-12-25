@@ -1,4 +1,4 @@
-"""Build a local, offline dashboard from Plantrace's structured Compose spans."""
+"""Build a local, offline dashboard from Plantrace's WSGI access log and application spans."""
 import argparse
 import json
 import math
@@ -37,8 +37,40 @@ def summarize(lines):
     return rows, sorted(times)[math.ceil(.95 * len(times))-1], alerts
 
 
+# Keep only known routes and numeric response fields. Never publish client
+# addresses, query strings, request bodies or raw lines in the report.
+ACCESS = re.compile(
+    r'\S+ - - \[(\d{2}/[A-Za-z]{3}/\d{4} \d{2}:\d{2}:\d{2})\] '
+    r'"(GET /health|POST /v1/plans) HTTP/1\.[01]" ([1-5]\d{2}) (\d+)'
+)
+
+
 def render(lines):
-    rows, p95, alerts = summarize(lines)
+    plans, probes = [], []
+
+    def collect():
+        for line in lines:
+            match = ACCESS.fullmatch(line.strip())
+            if not match:
+                yield line
+                continue
+            stamp, route, code, size = match.groups()
+            records = probes if route == "GET /health" else plans
+            records.append((stamp, route, int(code), int(size)))
+
+    rows, p95, alerts = summarize(collect())
+    failures = sum(code >= 500 for _, _, code, _ in plans + probes)
+    rejected = sum(400 <= code < 500 for _, _, code, _ in plans)
+    successful = sum(200 <= code < 300 for _, _, code, _ in plans)
+    healthy = sum(code == 200 for _, _, code, _ in probes)
+    alerts += failures
+    access = "".join(
+        f'<tr><td>{stamp}</td><td>{route}</td><td>{code}</td><td>{size}</td></tr>'
+        for stamp, route, code, size in reversed(plans[-50:] + probes[-1:])
+    )
+    if not access:
+        access = '<tr><td colspan="4">Нет записей HTTP в выгрузке</td></tr>'
+        alerts += 1
     body = ""
     for tid, elapsed, log, alert in reversed(rows):
         mark = ' class="alert"' if alert else ''
@@ -49,6 +81,13 @@ def render(lines):
 table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{text-align:left;padding:14px 8px;border-bottom:1px solid #ddd}}
 p{{background:#eef4ff;padding:18px;border-radius:14px}}.alert{{background:#fff3de}}</style>
 <h1>Plantrace · обработка снимков</h1>
+<h2>Метрики HTTP</h2>
+<p>Загрузок — {len(plans)} · 2xx — {successful} · 4xx — {rejected} ·
+Проверки готовности с 200 — {healthy} из {len(probes)} · 5xx всего — {failures}</p>
+<h2>Журнал HTTP сервера</h2>
+<small>Последняя проверка готовности и до 50 последних загрузок. Источник — строки доступа WSGI.</small>
+<table><tr><th>Время контейнера</th><th>Запрос</th><th>HTTP</th><th>Байт в ответе</th></tr>{access}</table>
+<h2>Трассы приложения</h2>
 <p>Запросов со спанами — {len(rows)}　 ·　 p95 — {p95:.1f} мс　 ·　 Сигналов — {alerts}</p>
 <table><tr><th>Trace ID</th><th>Сумма, мс</th><th>Журнал этапов</th><th>Контроль</th></tr>{body}</table>
 <small>Сумма длительностей этапов без сети браузера. Снимок журнала на момент выгрузки.</small></html>""", alerts

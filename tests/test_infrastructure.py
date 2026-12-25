@@ -53,3 +53,22 @@ class Infrastructure(unittest.TestCase):
         spans = [json.loads(s) for s in logs.getvalue().splitlines()]
         self.assertEqual([s["trace_id"] for s in spans], [sent["id"]]*2)
         self.assertEqual(spans[-1]["outcome"], "failure")
+
+    def test_dashboard_separates_http_logs_and_traces(self):
+        from monitoring.dashboard import render
+        span = dict(trace_id="b"*32, span="engine.analyze", outcome="review",
+                    duration_ms=70, tokens=0, llm_calls=0)
+        spans = [json.dumps(span), json.dumps(dict(span, span="journal.record", outcome="stored"))]
+        prefix = '192.0.2.1 - - [25/Dec/2026 10:28:01] '
+        logs = [prefix + '"GET /health HTTP/1.1" 200 66',
+                prefix + '"POST /v1/plans HTTP/1.1" 200 533',
+                prefix + '"POST /v1/plans HTTP/1.1" 415 45']
+        html, alerts = render(iter(logs + spans))
+        self.assertEqual(alerts, 0)
+        self.assertIn("Загрузок — 2 · 2xx — 1 · 4xx — 1", html)
+        self.assertIn("Проверки готовности с 200 — 1 из 1", html)
+        self.assertIn("Запросов со спанами — 1", html)
+        self.assertIn("25/Dec/2026 10:28:01", html)
+        self.assertNotIn("192.0.2.1", html)
+        self.assertEqual(render(spans)[1], 1)
+        self.assertEqual(render(spans + [prefix + '"GET /health HTTP/1.1" 503 77'])[1], 1)
