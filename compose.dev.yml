@@ -1,0 +1,13 @@
+services:
+  plantrace:
+    build: .
+    ports: ["127.0.0.1:${PLANTRACE_PORT:-8874}:8000"]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 8
