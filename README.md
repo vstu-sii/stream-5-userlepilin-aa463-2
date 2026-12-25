@@ -4,7 +4,7 @@
 
 CPU-прототип строит черновую границу одной квартиры и выделяет штрихи стен. Помещения, двери, лоджии и размеры требуют проверки. Не использовать для обмеров.
 
-[Публичный стенд ЛР1](https://plantrace-bz28.delightfulcustard5.chatgpt.site/) · [Статус публикации](https://plantrace-bz28.delightfulcustard5.chatgpt.site/health.json). Сайт показывает восемь заранее рассчитанных примеров trace-real-1. Локально в ЛР2 запускаем trace-real-2 с обработкой нового файла и журналом SQLite.
+[Публичный стенд ЛР1](https://plantrace-bz28.delightfulcustard5.chatgpt.site/) · [Статус публикации](https://plantrace-bz28.delightfulcustard5.chatgpt.site/health.json). Сайт показывает восемь заранее рассчитанных примеров trace-real-1. Локально в ЛР2 запускаем trace-real-2.1 с обработкой нового файла и журналом SQLite.
 
 ## Локальный запуск ЛР2
 
@@ -13,7 +13,7 @@ docker compose up -d --build --wait --wait-timeout 90
 curl -fsS http://127.0.0.1:8874/health
 ```
 
-Открываем [прототип](http://127.0.0.1:8874/). Проверяем выбор файла и переключение слоёв. Ожидаем два healthy в `docker compose ps`, ready=true и trace-real-2. Завершаем командой `docker compose down`. Снимки локального интерфейса на синтетических входах — [готовый контур](frontend/prototype/ok.png), [сверка](frontend/prototype/review.png), [пересъёмка](frontend/prototype/retake.png).
+Открываем [прототип](http://127.0.0.1:8874/). Проверяем выбор файла и переключение слоёв. Ожидаем два healthy в `docker compose ps`, ready=true и trace-real-2.1. Завершаем командой `docker compose down`. Для воспроизведения на реальных планах используем [PT-002](docs/quality/pilot/images/PT-002.webp) и [PT-015](docs/quality/pilot/images/PT-015.webp) для сверки и [PT-014](docs/quality/pilot/images/PT-014.webp) для пересъёмки. Ранние макеты интерфейса в frontend/prototype в оценку не входят.
 
 ## Запуск из корня на Python 3.12
 
@@ -21,20 +21,18 @@ curl -fsS http://127.0.0.1:8874/health
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python examples.py /tmp/flat.png
-python -m plantrace /tmp/flat.png /tmp/flat-result
+python -m plantrace docs/quality/pilot/images/PT-002.webp /tmp/flat-result
 python -m unittest discover -s tests -v
 python evals.py
-python pilot.py
 python diagnostics.py
 ```
 
-Для своего файла укажите путь вместо /tmp/flat.png и новую пустую по имени папку, которой ещё нет. PNG, JPEG, WebP до 8 МиБ и 16 Мп. Время в plan.json включает декодирование и формирование файлов в памяти, исключает запись. Система координат после EXIF, начало слева сверху, X вправо, Y вниз. Маска в исходном разрешении, наложение до 1280 px. В SVG граница векторная, штрихи растровые. При retake SVG отсутствует. Не публикуйте результаты с частными планами.
+Для своего файла укажите путь вместо docs/quality/pilot/images/PT-002.webp и новую пустую по имени папку, которой ещё нет. PNG, JPEG, WebP до 8 МиБ и 16 Мп. Время в plan.json включает декодирование и формирование файлов в памяти, исключает запись. Система координат после EXIF, начало слева сверху, X вправо, Y вниз. Маска в исходном разрешении, наложение до 1280 px. В SVG граница векторная, штрихи растровые. При retake SVG отсутствует. Не публикуйте результаты с частными планами.
 
 ## Навигация
 
 - **plantrace/** — vision.py оценивает наклон и классифицирует штрихи, geometry.py собирает область, engine.py решает, можно ли её показать.
-- **train.py** воспроизводит базовые коэффициенты на синтетике и поддерживает [обучение на проверенных фотографиях](docs/quality/golden-dataset-plan.md). **examples.py** строит проверочный план. **evals.py**, **tests/** и **docs/quality/** задают проверки.
+- **train.py** поддерживает [обучение на проверенных фотографиях](docs/quality/golden-dataset-plan.md). **examples.py** выбирает реальный WebP из пилота. **evals.py**, **tests/** и **docs/quality/** задают проверки.
 - **benchmark.py** сравнивает модели на локальном снимке, **review.py** формирует частный HTML. Для обычного запуска снимок не требуется.
 - **service.py**, **Dockerfile**, **compose.yaml**, **compose.dev.yml**, **.env.example** и **.github/workflows/ci.yml** отвечают за стенд и доставку.
 - [Продукт](docs/prd.md) · [Бриф](docs/brief.md) · [Исследование](docs/research.md) · [Замеры](docs/experiments/lab1.md) · [Данные](docs/quality/golden-dataset-plan.md) · [Выкатка](docs/deploy.md). В notebooks/ — повторяемый опыт.
@@ -50,6 +48,6 @@ python diagnostics.py
 
 ## Качество и приёмка
 
-30 программно сгенерированных сценариев проверяют контракт. [Пилот](docs/quality/pilot/labels.json) включает 10 train и 11 dev. На десяти черновых контурах получили IoU 0,7808 и 5/10 при пороге 0,85. Цель 8/10 пока не достигнута. [Сравнение и ошибки](docs/experiments/lab2.md#пилот-на-фотографиях).
+Обучение, обработка и замеры используют только реальные фото и сканы. `python evals.py` без параметров воспроизводит пилот. Для [проверенных пар](docs/quality/golden-dataset/) явно указываем путь и раздел. [Пилот](docs/quality/pilot/labels.json) включает 10 train и 11 dev. На десяти черновых контурах получили IoU 0,7808 и 5/10 при пороге 0,85. Цель 8/10 пока не достигнута. [Сравнение и ошибки](docs/experiments/lab2.md#пилот-на-фотографиях).
 
-В полном локальном каталоге 50 фотографий и сканов. Из них 40 кандидатов для проверки вне train. Человек пока не подтвердил ни одной пары. Нужны проверка происхождения и совпадений, проверка разметки, независимая оценка и отдельный набор для сдачи. [Порядок сверки и экспорта](docs/quality/golden-dataset-plan.md). Интервью и [внешнее прохождение UC](docs/use-cases/protocol.md) не проводились.
+В полном локальном каталоге 50 фотографий и сканов. Из них 40 кандидатов для проверки вне train. Пока набор для сдачи пуст. Текущее число личных подтверждений на Mac показывает `python -m annotation check`. Нужны проверка происхождения и совпадений, проверка разметки, независимая оценка и отдельный набор для сдачи. [Порядок сверки и экспорта](docs/quality/golden-dataset-plan.md). Интервью и [внешнее прохождение UC](docs/use-cases/protocol.md) не проводились.

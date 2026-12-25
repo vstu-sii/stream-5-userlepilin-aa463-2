@@ -30,7 +30,7 @@ def app(env, start):
             isinstance(report["reasons"], list)
             and 1 <= len(report["reasons"]) <= 10
             and all(isinstance(s, str) and len(s) <= 300 for s in report["reasons"])
-            and re.fullmatch("[a-z0-9-]{1,60}", report["model"])
+            and re.fullmatch("[a-z0-9][a-z0-9.-]{0,59}", report["model"])
             and report["status"] in ("ok", "review", "retake")
             and 0 <= report["stability"] <= 1
             and 0 <= report["elapsed_ms"] < 1e8

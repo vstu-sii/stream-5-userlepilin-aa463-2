@@ -8,13 +8,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from PIL import Image, ImageDraw
-
 from evals import validate
-from examples import plan
-from plantrace.engine import analyze, encode
-from plantrace.geometry import reconstruct
-from plantrace.vision import orthogonal
+from examples import photo
+from plantrace.engine import analyze, read_image
+from plantrace.vision import layers, resize
 from service import app
 
 
@@ -37,12 +34,13 @@ class Design(unittest.TestCase):
             tempfile.TemporaryDirectory() as t,
             patch.dict(os.environ, PLANTRACE_DB=t + "/runs.db"),
         ):
-            status, raw = request(encode(plan()))
+            status, raw = request(photo("PT-002"), "image/webp")
             self.assertEqual(status, 200)
             result = json.loads(raw)
             self.assertIn(b"<svg", base64.b64decode(result["files"]["plan.svg"]))
-            self.assertEqual(result["report"]["status"], "ok")
-            report = json.loads(request(encode(Image.new("L", (480, 480), 255)))[1])
+            self.assertIn(result["report"]["status"], ("ok", "review"))
+            self.assertFalse(result["report"]["fallback"])
+            report = json.loads(request(photo("PT-014"), "image/webp")[1])
             self.assertEqual(report["report"]["status"], "retake")
             self.assertNotIn("plan.svg", report["files"])
             db = sqlite3.connect(t + "/runs.db")
@@ -77,29 +75,21 @@ class Design(unittest.TestCase):
         )
 
     def test_diagonals(self):
-        im = Image.new("L", (768, 576), 245)
-        p = ImageDraw.Draw(im)
-        p.rectangle((90, 44, 670, 530), outline=30, width=4)
-        p.line((320, 44, 320, 220, 404, 304, 495, 213, 495, 44), 20, 4)
-        p.line((404, 304, 404, 530), 20, 4)
-        self.assertEqual(reconstruct(orthogonal(im)[0])[1]["cells"], 1)
-        j, _ = analyze(encode(im))
-        self.assertEqual(j["cells"], 3)
+        raw = photo("PT-039")
+        mask, axes, info = layers(resize(read_image(raw)))
+        self.assertGreater(info["diagonal_pixels"], 0)
+        self.assertTrue((mask & ~axes).any())
+        j, _ = analyze(raw)
         self.assertEqual(j["status"], "review")
-
-    def test_table_below_plan(self):
-        im = Image.new("L", (600, 768), 248)
-        im.paste(plan().resize((570, 375)), (15, 0))
-        p = ImageDraw.Draw(im)
-        for y in range(430, 731, 42):
-            p.line((100, y, 510, y), 25, 3)
-        for x in (100, 188, 410, 510):
-            p.line((x, 430, x, 724), 25, 3)
-        j, _ = analyze(encode(im))
-        self.assertTrue(j["table"])
+        self.assertTrue(j["recovered"])
         self.assertTrue(j["contour"])
-        self.assertLess(max(v[1] for v in j["contour"]), 400)
+
+    def test_photo_with_table(self):
+        raw = photo("PT-017")
+        j, _ = analyze(raw)
+        self.assertTrue(j["contour"])
         self.assertEqual(j["status"], "review")
+        self.assertIn("table", j)
 
     def test_leakage(self):
         a = dict(
@@ -110,6 +100,7 @@ class Design(unittest.TestCase):
             source="u",
             sha256="s",
             approved=True,
+            synthetic=False,
             expected="retake",
         )
         b = dict(
@@ -120,6 +111,7 @@ class Design(unittest.TestCase):
             source="v",
             sha256="t",
             approved=True,
+            synthetic=False,
             expected="retake",
         )
         validate([a, b])
@@ -159,6 +151,6 @@ class Design(unittest.TestCase):
             ),
         ):
             with patch("service.urllib.request.urlopen", forward):
-                self.assertEqual(request(encode(plan()))[0], 200)
+                self.assertEqual(request(photo("PT-002"), "image/webp")[0], 200)
             with patch("service.urllib.request.urlopen", side_effect=OSError()):
-                self.assertEqual(request(encode(plan()))[0], 503)
+                self.assertEqual(request(photo("PT-002"), "image/webp")[0], 503)

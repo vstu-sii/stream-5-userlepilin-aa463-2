@@ -222,7 +222,9 @@
                 "type": "boolean"
               },
               "fallback": {
-                "type": "boolean"
+                "type": "boolean",
+                "enum": [false],
+                "description": "Поле совместимости. Резервная модель отключена."
               },
               "diagonal_pixels": {
                 "type": "integer"

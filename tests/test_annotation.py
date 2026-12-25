@@ -1,4 +1,4 @@
-"""Exercise review with generated images in a temporary directory only."""
+"""Isolated tests of the review state machine. No access to the user review store."""
 
 import csv
 import hashlib
@@ -7,11 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
 
 from annotation.store import Store, check_groups, review_queue, simple
-from evals import validate
-from plantrace.engine import encode
+from annotation.bundle import check
+from evals import checked_image, validate
+from plantrace.engine import read_image
+from pilot import LABELS, dataset
 
 
 class Review(unittest.TestCase):
@@ -20,13 +21,14 @@ class Review(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.pilot = self.root / "pilot.json"
-        im = Image.new("RGB", (64, 64), "white")
-        data = encode(im)
-        (self.root / "one.png").write_bytes(data)
+        example = next(r for r in dataset() if r["split"] == "dev" and r["boundary"])
+        data = checked_image(LABELS, example)
+        im = read_image(data)
+        (self.root / "one.webp").write_bytes(data)
         self.row = dict(
             id="PT-001",
-            file="one.png",
-            size=[64, 64],
+            file="one.webp",
+            size=list(im.size),
             split="dev",
             sha256=hashlib.sha256(data).hexdigest(),
             pixels=hashlib.sha256(im.tobytes()).hexdigest(),
@@ -38,7 +40,7 @@ class Review(unittest.TestCase):
             source="",
             expected="ok",
             uc="UC1",
-            boundary=[[2, 2], [60, 2], [60, 60], [2, 60]],
+            boundary=example["boundary"],
             walls=[],
             negative=[],
             note="",
@@ -54,7 +56,7 @@ class Review(unittest.TestCase):
                 extrasaction="ignore",
             )
             writer.writeheader()
-            writer.writerow(dict(self.row, size=len(data), width=64, height=64))
+            writer.writerow(dict(self.row, size=len(data), width=im.width, height=im.height))
         self.store = self.open()
 
     def open(self):
@@ -138,34 +140,17 @@ class Review(unittest.TestCase):
         self.assertEqual(json.dumps(rows), original)
 
     def test_golden_is_separate_from_training(self):
-        # All records here use generated inputs in the temporary fixture.
-        cases = []
-        for i in range(31):
-            im = Image.new("RGB", (64, 64), (i, 2, 3))
-            raw = encode(im)
-            filename = f"{i}.png"
-            (self.root / filename).write_bytes(raw)
-            cases.append(dict(
-                self.row, id=f"PT-{i+1:03d}", file=filename,
-                sha256=hashlib.sha256(raw).hexdigest(),
-                pixels=hashlib.sha256(im.tobytes()).hexdigest(),
-                split="train" if i == 30 else "dev" if i < 11 else "reserve"
-            ))
-        self.store.base = cases
-        self.store.fixed = {r["id"]:r["split"] for r in cases if r["split"] != "reserve"}
-        for i, case in enumerate(cases[:30]):
-            self.store.save(dict(
-                case, split="dev" if i < 11 else "blind",
-                expected="retake" if i == 29 else "review" if i >= 10 else "ok",
-                boundary=[] if i == 29 else case["boundary"], balcony="none",
-                action="approve", checked=True, groups=True,
-            ))
-        exported = json.loads(self.store.export(golden=True).read_text())
-        self.assertEqual(len(exported), 30)
-        self.assertEqual({r["uc"] for r in exported}, {"UC1", "UC2", "UC3"})
-        self.assertNotIn("train", {r["split"] for r in exported})
-        with self.assertRaises(ValueError):
-            self.store.export()
+        self.store.fixed = {"PT-001": "train"}
+        self.store.base = [dict(self.row, split="train")]
+        with self.assertRaisesRegex(ValueError, "Готово 0"):
+            self.store.export(golden=True)
+        self.assertFalse((self.root / "plantrace-golden.json").exists())
+
+    def test_pilot_is_not_a_full_bundle(self):
+        with self.assertRaisesRegex(ValueError, "30–50"):
+            check(LABELS)
+        with self.assertRaisesRegex(ValueError, "30–50"):
+            check(self.pilot)
 
     def test_reject_leaks(self):
         first = dict(self.row, apartment="a", source="blue", series="s", approved=True)

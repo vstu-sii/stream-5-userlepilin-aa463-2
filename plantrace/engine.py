@@ -5,9 +5,9 @@ import time
 from PIL import Image, ImageDraw, ImageOps
 
 from .geometry import iou, morph, outline, reconstruct, recover
-from .vision import BETA, SYNTHETIC_BETA, layers, resize
+from .vision import BETA, layers, resize
 
-VERSION = "trace-real-2"
+VERSION = "trace-real-2.1"
 LIMIT = 8 * 1024 * 1024
 
 
@@ -98,7 +98,7 @@ def trace(image, beta):
     return mask, info, area, stats
 
 
-def analyze(raw, *, beta=BETA, fallback=True):
+def analyze(raw, *, beta=BETA):
     start = time.perf_counter()
     source = read_image(raw)
     w, h = source.size
@@ -106,17 +106,6 @@ def analyze(raw, *, beta=BETA, fallback=True):
     mask, info, area, stats = trace(image, beta)
     polygon = outline(area)
     flags = []
-    used_backup = False
-    if (
-        fallback
-        and not clipped(mask)
-        and (not polygon or stats["cells"] < 2 or area.mean() < 0.065)
-    ):
-        other, meta, fill, counts = trace(image, SYNTHETIC_BETA)
-        path = outline(fill)
-        if path and counts["cells"] >= 2 and fill.mean() >= 0.065 and not clipped(other):
-            mask, info, area, stats, polygon = other, meta, fill, counts, path
-            used_backup = True
     cells = stats["cells"]
     if min(w, h) < 160 or max(w, h) < 320 or max(w, h) > 4 * min(w, h):
         flags.append("Мало деталей. Снимите весь лист крупнее")
@@ -130,8 +119,6 @@ def analyze(raw, *, beta=BETA, fallback=True):
         status = "retake"
         polygon = []
     else:
-        if used_backup:
-            flags.append("Контур восстановлен резервным классификатором. Сверьте все комнаты")
         if info["recovered"]:
             flags.append(
                 "Контур расширен по внутренним областям. Проверьте общие коридоры и лоджии"
@@ -176,7 +163,7 @@ def analyze(raw, *, beta=BETA, fallback=True):
         files["plan.svg"] = svg(source.size, contour, walls).encode()
     report = dict(
         model=VERSION,
-        fallback=used_backup,
+        fallback=False,  # Compatibility with the original response schema.
         status=status,
         reasons=flags,
         source_px=[w, h],

@@ -34,31 +34,34 @@ def dataset(path=LABELS):
             if not r["walls"] or not r["negative"]:
                 raise ValueError("missing sparse labels")
         elif r["split"] == "dev":
+            if r.get("uc") != {"ok": "UC1", "review": "UC2", "retake": "UC3"}.get(r["expected"]):
+                raise ValueError("unexpected pilot scenario")
             if r["expected"] not in ("ok", "review", "retake") or bool(r["boundary"]) == (
                 r["expected"] == "retake"
             ):
                 raise ValueError("invalid reference")
         else:
             raise ValueError("no other split is allowed in the pilot")
+    if sum(r["split"] == "train" for r in rows) != 10 or len(rows) != 21:
+        raise ValueError("expected 10 training images and 11 development images")
     return rows
 
 
-def measure(rows, beta, fallback=False):
+def measure(rows, beta):
     results = {}
     for row in rows:
         if row["split"] != "dev":
             continue
         raw = checked_image(LABELS, row)
-        j, _ = analyze(raw, beta=beta, fallback=fallback)
+        result, _ = analyze(raw, beta=beta)
         score = None
         if row["boundary"]:
             size = tuple(row["size"])
             score = (
-                iou(polygon(size, j["contour"]), polygon(size, row["boundary"]))
-                if j["contour"]
-                else 0.0
+                iou(polygon(size, result["contour"]), polygon(size, row["boundary"]))
+                if result["contour"] else 0.0
             )
-        results[row["id"]] = (j["status"], score, j["fallback"])
+        results[row["id"]] = (result["status"], score)
     return results
 
 
@@ -66,34 +69,15 @@ def main():
     rows = dataset()
     fit = fit_probes(LABELS, [r for r in rows if r["split"] == "train"])
     np.testing.assert_allclose(fit["beta"], vision.BETA, atol=1e-4)
-    print("Exploratory only. No human-approved references.")
+    print("Real photos, provisional labels. Development only. No human-approved ground truth.")
     print(json.dumps(fit))
-    for name, beta, backup in [
-        ("synthetic", vision.SYNTHETIC_BETA, False),
-        ("real", fit["beta"], False),
-        ("default", vision.BETA, True),
-    ]:
-        results = measure(rows, beta, backup)
-        scores = [score for _, score, _ in results.values() if score is not None]
-        if not scores:
-            raise ValueError("no contours in dev")
-        for key, (status, score, used) in results.items():
-            print(
-                name,
-                key,
-                status,
-                round(score, 4) if score is not None else "-",
-                "fallback" if used else "",
-            )
-        print(
-            name,
-            "mean IoU",
-            round(float(np.mean(scores)), 4),
-            "at least 0.85",
-            sum(s >= 0.85 for s in scores),
-            "/",
-            len(scores),
-        )
+    results = measure(rows, vision.BETA)
+    scores = [v for _, v in results.values() if v is not None]
+    if len(scores) != 10:
+        raise ValueError("expected ten development contours")
+    for key, (status, score) in results.items():
+        print(key, status, round(score, 4) if score is not None else "—")
+    print(f"mean IoU={np.mean(scores):.4f}, IoU>=0.85: {sum(s >= 0.85 for s in scores)}/{len(scores)}")
 
 
 if __name__ == "__main__":
