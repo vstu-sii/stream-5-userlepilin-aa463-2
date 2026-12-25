@@ -1,0 +1,271 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Plantrace",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Service up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/plans": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/png": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/jpeg": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Inference including review or retake",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing length or empty body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Over 8 MiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unreadable or oversized image",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Model processing or journal unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "required": [
+          "service",
+          "model",
+          "ready"
+        ],
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "ready": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Result": {
+        "type": "object",
+        "required": [
+          "id",
+          "report",
+          "files"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "report": {
+            "type": "object",
+            "required": [
+              "model",
+              "status",
+              "reasons",
+              "source_px",
+              "contour",
+              "angle",
+              "cells",
+              "multiple",
+              "closure_px",
+              "stability",
+              "elapsed_ms",
+              "table",
+              "diagonal_pixels",
+              "recovered",
+              "fallback"
+            ],
+            "properties": {
+              "model": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "review",
+                  "retake"
+                ]
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "source_px": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "contour": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "angle": {
+                "type": "number"
+              },
+              "cells": {
+                "type": "integer"
+              },
+              "multiple": {
+                "type": "boolean"
+              },
+              "closure_px": {
+                "type": "integer"
+              },
+              "stability": {
+                "type": "number"
+              },
+              "elapsed_ms": {
+                "type": "number"
+              },
+              "table": {
+                "type": "boolean"
+              },
+              "recovered": {
+                "type": "boolean"
+              },
+              "fallback": {
+                "type": "boolean",
+                "enum": [false],
+                "description": "Поле совместимости. Резервная модель отключена."
+              },
+              "diagonal_pixels": {
+                "type": "integer"
+              }
+            }
+          },
+          "files": {
+            "type": "object",
+            "required": [
+              "overlay.png",
+              "mask.png"
+            ],
+            "properties": {
+              "overlay.png": {
+                "type": "string",
+                "format": "byte"
+              },
+              "mask.png": {
+                "type": "string",
+                "format": "byte"
+              },
+              "plan.svg": {
+                "type": "string",
+                "format": "byte",
+                "description": "Absent on retake"
+              }
+            }
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
