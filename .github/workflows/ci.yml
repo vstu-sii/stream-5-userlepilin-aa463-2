@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: [v2.1.0-lab5]
+    tags: [v2.1.0-lab5, v2.1.0-lab5.1]
 permissions:
   contents: read
 jobs:
@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install --require-hashes -r requirements.lock
-      - run: python -m unittest discover -s tests -v
+      - run: python -m unittest discover -s tests -t . -v
       - name: Check reviewed pairs without inference on blind
         run: python -m annotation.bundle --check docs/quality/golden-dataset/cases.json
       - name: Reproduce the pilot on real plans (provisional labels)
