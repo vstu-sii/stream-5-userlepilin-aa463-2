@@ -80,12 +80,19 @@ def trace(image, beta):
         # A detached table must not replace the original flat. Require overlap.
         for strokes in (axes, mask):
             candidate, count, multiple = recover(strokes)
-            if (count < 2 or candidate.sum() <= 1.12 * area.sum()
-                    or (candidate & area).sum() < 0.65 * area.sum() or not outline(candidate)):
+            if (
+                count < 2
+                or candidate.sum() <= 1.12 * area.sum()
+                or (candidate & area).sum() < 0.65 * area.sum()
+                or not outline(candidate)
+            ):
                 continue
-            stats = dict(cells=count, multiple=multiple or stats["multiple"],
-                         stability=round(min(stats["stability"], iou(area, candidate)), 4),
-                         closure_px=19)
+            stats = dict(
+                cells=count,
+                multiple=multiple or stats["multiple"],
+                stability=round(min(stats["stability"], iou(area, candidate)), 4),
+                closure_px=19,
+            )
             area = candidate
             info["recovered"] = True
     return mask, info, area, stats
@@ -100,7 +107,11 @@ def analyze(raw, *, beta=BETA, fallback=True):
     polygon = outline(area)
     flags = []
     used_backup = False
-    if fallback and not clipped(mask) and (not polygon or stats["cells"] < 2 or area.mean() < 0.065):
+    if (
+        fallback
+        and not clipped(mask)
+        and (not polygon or stats["cells"] < 2 or area.mean() < 0.065)
+    ):
         other, meta, fill, counts = trace(image, SYNTHETIC_BETA)
         path = outline(fill)
         if path and counts["cells"] >= 2 and fill.mean() >= 0.065 and not clipped(other):
@@ -114,9 +125,7 @@ def analyze(raw, *, beta=BETA, fallback=True):
     if mask.mean() > 0.25:
         flags.append("Слишком много штрихов. Уберите фон и тени")
     if not polygon or area.mean() < 0.065 or cells < 2:
-        flags.append(
-            "Не выделены граница и перегородки. Снимите план целиком и в фокусе"
-        )
+        flags.append("Не выделены граница и перегородки. Снимите план целиком и в фокусе")
     if flags:
         status = "retake"
         polygon = []
@@ -124,7 +133,9 @@ def analyze(raw, *, beta=BETA, fallback=True):
         if used_backup:
             flags.append("Контур восстановлен резервным классификатором. Сверьте все комнаты")
         if info["recovered"]:
-            flags.append("Контур расширен по внутренним областям. Проверьте общие коридоры и лоджии")
+            flags.append(
+                "Контур расширен по внутренним областям. Проверьте общие коридоры и лоджии"
+            )
         if info["table"]:
             flags.append("Отделена сетка таблицы. Сверьте её с планом")
         if info["diagonal_pixels"] > 160:

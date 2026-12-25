@@ -34,9 +34,7 @@ def regions(walls):
 
     prev = []
     for y, row in enumerate(free):
-        spans = (
-            np.flatnonzero(np.diff(np.r_[False, row, False])).reshape(-1, 2).tolist()
-        )
+        spans = np.flatnonzero(np.diff(np.r_[False, row, False])).reshape(-1, 2).tolist()
         curr = []
         j = 0
         for a, b in spans:

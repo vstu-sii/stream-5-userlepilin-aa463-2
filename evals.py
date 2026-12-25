@@ -20,6 +20,7 @@ def validate(rows):
     splits = {}
     apartments = set()
     hashes = set()
+    pixels = set()
     for row in rows:
         if row["id"] in seen:
             raise ValueError("duplicate id")
@@ -34,9 +35,13 @@ def validate(rows):
             row.get("walls_approved") is not True or row["expected"] == "retake"
         ):
             raise ValueError("training requires reviewed wall labels on a usable photo")
-        if row["apartment"] in apartments:
+        if row.get("pixels"):
+            if row["pixels"] in pixels:
+                raise ValueError("duplicate decoded pixels")
+            pixels.add(row["pixels"])
+        if str(row["apartment"]).casefold().strip() in apartments:
             raise ValueError("one photo per apartment")
-        apartments.add(row["apartment"])
+        apartments.add(str(row["apartment"]).casefold().strip())
         if row["sha256"] in hashes:
             raise ValueError("duplicate photo")
         hashes.add(row["sha256"])
@@ -45,7 +50,8 @@ def validate(rows):
             if (
                 not isinstance(value, str)
                 or not value.strip()
-                or splits.setdefault((field, value), row["split"]) != row["split"]
+                or splits.setdefault((field, " ".join(value.casefold().split())), row["split"])
+                != row["split"]
             ):
                 raise ValueError(f"empty or leaked {field}")
         if row["expected"] == "retake" and row.get("boundary"):
@@ -61,7 +67,10 @@ def checked_image(path, row):
     raw = file.read_bytes()
     if hashlib.sha256(raw).hexdigest() != row["sha256"]:
         raise ValueError("unexpected image")
-    w, h = read_image(raw).size
+    image = read_image(raw)
+    if row.get("pixels") and hashlib.sha256(image.tobytes()).hexdigest() != row["pixels"]:
+        raise ValueError("unexpected pixel content")
+    w, h = image.size
     if row.get("size", [w, h]) != [w, h]:
         raise ValueError("unexpected dimensions")
     if row.get("boundary"):
@@ -80,7 +89,8 @@ def run(path, split, **inference):
     scores = []
     errors = 0
     retakes = correct_retakes = 0
-    count = 0
+    count = matching = 0
+    by_uc = {}
     for row in rows:
         if row.get("synthetic") is True:
             if split != "synthetic":
@@ -93,6 +103,7 @@ def run(path, split, **inference):
         j, _ = analyze(raw, **inference)
         count += 1
         passed = j["status"] == row["expected"]
+        matching += int(passed)
         if row["expected"] == "retake":
             retakes += 1
             correct_retakes += int(passed)
@@ -104,6 +115,11 @@ def run(path, split, **inference):
             passed &= score >= row.get("min_iou", 0.85)
         if "cells" in row:
             passed &= j["cells"] == row["cells"]
+        if split != "synthetic":
+            uc = row.get("uc", row["expected"])
+            tallies = by_uc.setdefault(uc, [0, 0])
+            tallies[0] += int(passed)
+            tallies[1] += 1
         errors += int(not passed)
         print(
             row["id"],
@@ -113,6 +129,9 @@ def run(path, split, **inference):
         )
     print(f"{count - errors}/{count} {split}, errors={errors}")
     if split != "synthetic":
+        print(f"matching statuses: {matching}/{count}")
+        for uc, (n, total) in sorted(by_uc.items()):
+            print(f"{uc} status + geometry: {n}/{total}")
         if scores:
             print(
                 f"mean IoU={np.mean(scores):.3f}, IoU>=0.85: {sum(s >= 0.85 for s in scores)}/{len(scores)}"

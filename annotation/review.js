@@ -1,0 +1,192 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('canvas'), ctx = canvas.getContext('2d');
+const fields = ['expected','split','apartment','series','source','edge','balcony','note'];
+let rows=[], fixed={}, row, image, edits=[], start, drag, point, zoom=1, dirty=false, busy=false;
+const copy = v => structuredClone(v);
+const tips = {
+  boundary:'Двигайте вершины мышью. Щелчок по стороне вставляет точку. После очистки ставьте вершины по порядку. Замыкание автоматическое.',
+  delete:'Щёлкните рядом с вершиной, отрезком стены или прямоугольником помехи для удаления.',
+  walls:'Два щелчка задают начало и конец отрезка по штриху стены. Esc отменяет первую точку.',
+  negative:'Два щелчка задают углы области с подписями или другими помехами. Не захватывайте стены.'
+};
+function message(text,error=false){
+  $('message').textContent=text;
+  $('message').classList.toggle('error',error);
+}
+function options(){
+  const f=$('filter').value;
+  return rows.filter(r=>!f || r.split===f || (f==='pending'&&!r.approved) || (f==='done'&&r.approved));
+}
+function list(){
+  const done=rows.filter(r=>r.approved).length;
+  $('count').textContent=done+' из '+rows.length+' подтверждено';
+  $('progress').value=done;
+  const items=options();
+  $('list').replaceChildren(...items.map(r=>{
+    const b=document.createElement('button'), s=document.createElement('small');
+    b.textContent=r.id;
+    s.textContent=r.approved?'✓':r.version?'черн.':r.split==='reserve'?'рез.':r.split;
+    b.append(s);b.classList.toggle('active',r.id===row?.id);
+    b.onclick=()=>load(r);return b;
+  }));
+  if(!items.length)$('list').textContent='Нет планов';
+  const i=items.findIndex(v=>v.id===row?.id);
+  $('list').querySelector('.active')?.scrollIntoView({block:'nearest'});
+  $('prev').disabled=i<=0;$('next').disabled=i>=items.length-1;
+}
+function ready(){
+  $('approve').disabled=busy || !$('checked').checked || !$('groups').checked || row.split==='reserve';
+  $('draft').disabled=busy || !dirty;
+  $('undo').disabled=!edits.length;
+  $('state').textContent=dirty?'Есть правки':row.approved?'Проверено':'Черновик';
+  $('state').classList.toggle('accepted',row.approved&&!dirty);
+}
+function changed(){
+  dirty=true;
+  $('checked').checked=$('groups').checked=false;
+  message(row.approved?'При сохранении черновика подтверждение будет снято.':'Сохраните изменения перед переходом.');
+  ready();
+}
+function load(r){
+  if(!r||busy||(dirty&&!confirm('Перейти без сохранения правок?')))return false;
+  row=copy(r);zoom=1;edits=[];dirty=false;start=drag=point=null;image=null;
+  $('title').textContent=row.id;$('size').textContent=row.size.join(' × ')+' px';
+  $('hint').textContent=row.note||'Сверьте границу по внутренней стороне наружных стен.';
+  for(const name of fields)$(name).value=row[name];
+  $('split').disabled=!!fixed[row.id];$('split').querySelector('[value=train]').disabled=!fixed[row.id];
+  $('checked').checked=$('groups').checked=false;
+  $('checkLabel').textContent=row.split==='train'?'Сверил границу, стены, помехи и спорные объекты':'Сверил контур или отказ и спорные объекты';
+  $('show').checked=true;$('tool').value='boundary';$('tip').textContent=tips.boundary;
+  message('Разметка хранится локально. Прогноз скрыт.');
+  list();ready();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'});
+  canvas.width=1;canvas.height=1;
+  const photo=new Image();
+  photo.onload=()=>{if(row.id===r.id){image=photo;fit()}};
+  photo.onerror=()=>message('Не удалось открыть оригинал',true);
+  photo.src='/photo/'+r.id;
+  return true;
+}
+function fit(){
+  if(!image)return;
+  const box=$('viewport'),[w,h]=row.size;
+  const scale=Math.min((box.clientWidth-24)/w,(box.clientHeight-24)/h)*zoom;
+  canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  $('fit').textContent=Math.round(100*zoom)+'%'; draw();
+}
+function draw(){
+  if(!image)return;
+  const w=canvas.width,h=canvas.height,s=w/row.size[0],t=h/row.size[1];
+  ctx.drawImage(image,0,0,w,h);
+  $('points').textContent=row.boundary.length+' вершин · '+row.walls.length+' стен';
+  if(!$('show').checked)return;
+  function line(points,color,closed=false){
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x*s,y*t);
+    if(closed){ctx.closePath();ctx.fillStyle=color+'16';ctx.fill()}
+    ctx.strokeStyle='#ffffffb0';ctx.lineWidth=4;ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+  }
+  function dot([x,y],color){
+    ctx.beginPath();ctx.arc(x*s,y*t,4.2,0,Math.PI*2);
+    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  function rect([x,y,u,v],c){line([[x,y],[u,y],[u,v],[x,v]],c,true)}
+  ctx.setLineDash([5,4]);for(const box of row.unknown)rect(box,'#ae8000');ctx.setLineDash([]);
+  for(const box of row.negative)rect(box,'#be2374');
+  for(const wall of row.walls)line(wall,'#e9610c');
+  line(row.boundary,'#0060fa',true);
+  for(const vertex of row.boundary)dot(vertex,'#0060fa');
+  if(start){dot(start,'#e9610c');if(point)line([start,point],'#e9610c')}
+}
+function pos(e){
+  const b=canvas.getBoundingClientRect();
+  return row.size.map((v,k)=>Math.min(v-1,Math.max(0,Math.round(v*(k?e.clientY-b.top:e.clientX-b.left)/(k?b.height:b.width)))));
+}
+function distance([x,y],[a,b],[u,v]=[a,b]){
+  const X=u-a,Y=v-b, q=Math.max(0,Math.min(1,((x-a)*X+(y-b)*Y)/(X*X+Y*Y||1)));
+  return Math.hypot(x-a-X*q,y-b-Y*q)*canvas.width/row.size[0];
+}
+function before(){
+  edits.push(copy({boundary:row.boundary,walls:row.walls,negative:row.negative,expected:row.expected}));
+  if(edits.length>80)edits.shift();changed();
+}
+canvas.onpointerdown=e=>{
+  if(!image||busy||!$('show').checked||e.button!==0)return;
+  const p=pos(e),tool=$('tool').value,poly=row.boundary;
+  const idx=poly.findIndex(v=>distance(p,v)<10);
+  if(tool==='delete'){
+    const wall=row.walls.findIndex(w=>distance(p,...w)<9);
+    const box=row.negative.findIndex(([a,b,c,d])=>a<=p[0]&&p[0]<=c&&b<=p[1]&&p[1]<=d);
+    if(idx>=0){before();poly.splice(idx,1)}
+    else if(wall>=0){before();row.walls.splice(wall,1)}
+    else if(box>=0){before();row.negative.splice(box,1)}
+  }else if(tool==='boundary'){
+    if(row.expected==='retake'){message('Сначала выберите UC1 или UC2.',true);return}
+    before();
+    if(idx>=0){drag=idx;canvas.setPointerCapture(e.pointerId)}
+    else{
+      const k=poly.length>2?poly.findIndex((v,i)=>distance(p,v,poly[(i+1)%poly.length])<8):-1;
+      if(k<0)poly.push(p);else poly.splice(k+1,0,p);
+    }
+  }else if(!start){start=p;point=null}
+  else{
+    before();
+    if(tool==='walls')row.walls.push([start,p]);
+    else row.negative.push([Math.min(start[0],p[0]),Math.min(start[1],p[1]),Math.max(start[0],p[0]),Math.max(start[1],p[1])]);
+    start=null;
+  }
+  draw();
+};
+canvas.onpointermove=e=>{if(drag!=null){row.boundary[drag]=pos(e);draw()}else if(start){point=pos(e);draw()}};
+canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};
+$('undo').onclick=()=>{
+  if(edits.length){Object.assign(row,edits.pop());$('expected').value=row.expected;start=null;changed();draw()}
+};
+$('clear').onclick=()=>{
+  const tool=$('tool').value;
+  if(tool==='delete'){message('Выберите слой для очистки.',true);return}
+  if(row[tool].length&&confirm('Очистить выбранный слой? Правку можно отменить.')){before();row[tool]=[];start=null;draw()}
+};
+$('tool').onchange=()=>{start=null;$('tip').textContent=tips[$('tool').value];draw()};
+$('show').onchange=draw;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){start=null;draw()}});
+$('plus').onclick=()=>{zoom=Math.min(5,zoom+.5);fit()};
+$('minus').onclick=()=>{zoom=Math.max(1,zoom-.5);fit()};
+$('fit').onclick=()=>{zoom=1;fit()};
+new ResizeObserver(fit).observe($('viewport'));
+$('prev').onclick=()=>{const v=options();load(v[v.findIndex(r=>r.id===row.id)-1])};
+$('next').onclick=()=>{const v=options();load(v[v.findIndex(r=>r.id===row.id)+1])};
+$('filter').onchange=()=>{list();const v=options();if(v.length&&!dirty&&!v.some(r=>r.id===row.id))load(v[0])};
+for(const name of fields)$(name).oninput=()=>{
+  if(name==='expected'){
+    if($('expected').value==='retake'&&row.boundary.length){
+      if(!confirm('Для пересъёмки нужен пустой контур. Убрать его?')){$('expected').value=row.expected;return}
+      before();row.boundary=[];draw();
+    }else before();
+  }
+  row[name]=$(name).value;changed();
+};
+$('checked').onchange=$('groups').onchange=ready;
+async function save(action){
+  if(busy)return;
+  if(action==='approve'&&!confirm('Подтвердить личную проверку '+row.id+'?'))return;
+  busy=true;ready();
+  document.querySelector('main').inert=true;
+  try{
+    const response=await fetch('/save',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({...row,action,checked:$('checked').checked,groups:$('groups').checked})});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error);
+    rows[rows.findIndex(r=>r.id===row.id)]=result;row=copy(result);dirty=false;edits=[];
+    $('hint').textContent=row.note||'Сверьте границу квартиры.';
+    $('checked').checked=$('groups').checked=false;list();
+    message(result.approved?'Проверка записана.':'Черновик сохранён на Mac.');
+  }catch(e){message(e.message,true)}
+  finally{busy=false;document.querySelector('main').inert=false;ready()}
+}
+$('approve').onclick=()=>save('approve');$('draft').onclick=()=>save('draft');
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+fetch('/rows').then(v=>v.json()).then(data=>{
+  rows=data.rows;fixed=data.fixed;load(rows.find(r=>r.split==='dev'&&!r.approved)||rows[0]);
+}).catch(e=>message('Ошибка загрузки. '+e.message,true));

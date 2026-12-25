@@ -1,8 +1,19 @@
 # Plantrace · БЗ28
 
-Лепилин Александр, ИВТ-463 · индивидуально, Product / AI / Delivery / Quality.
+Лепилин Александр Андреевич, ИВТ-463 · индивидуально, Product / AI / Delivery / Quality.
 
-CPU-прототип строит черновую границу одной квартиры и выделяет штрихи стен. Помещения, двери, лоджии и размеры требуют проверки. Не использовать для обмеров. Публичный стенд пока не развёрнут.
+CPU-прототип строит черновую границу одной квартиры и выделяет штрихи стен. Помещения, двери, лоджии и размеры требуют проверки. Не использовать для обмеров.
+
+[Публичный стенд ЛР1](https://plantrace-bz28.delightfulcustard5.chatgpt.site/) · [Статус публикации](https://plantrace-bz28.delightfulcustard5.chatgpt.site/health.json). Сайт показывает восемь заранее рассчитанных примеров trace-real-1. Локально в ЛР2 запускаем trace-real-2 с обработкой нового файла и журналом SQLite.
+
+## Локальный запуск ЛР2
+
+```sh
+docker compose up -d --build --wait --wait-timeout 90
+curl -fsS http://127.0.0.1:8874/health
+```
+
+Открываем [прототип](http://127.0.0.1:8874/). Проверяем выбор файла и переключение слоёв. Ожидаем два healthy в `docker compose ps`, ready=true и trace-real-2. Завершаем командой `docker compose down`. Снимки локального интерфейса на синтетических входах — [готовый контур](frontend/prototype/ok.png), [сверка](frontend/prototype/review.png), [пересъёмка](frontend/prototype/retake.png).
 
 ## Запуск из корня на Python 3.12
 
@@ -14,9 +25,8 @@ python examples.py /tmp/flat.png
 python -m plantrace /tmp/flat.png /tmp/flat-result
 python -m unittest discover -s tests -v
 python evals.py
-docker compose up -d --wait
-curl -f http://127.0.0.1:8874/health
-docker compose down
+python pilot.py
+python diagnostics.py
 ```
 
 Для своего файла укажите путь вместо /tmp/flat.png и новую пустую по имени папку, которой ещё нет. PNG, JPEG, WebP до 8 МиБ и 16 Мп. Время в plan.json включает декодирование и формирование файлов в памяти, исключает запись. Система координат после EXIF, начало слева сверху, X вправо, Y вниз. Маска в исходном разрешении, наложение до 1280 px. В SVG граница векторная, штрихи растровые. При retake SVG отсутствует. Не публикуйте результаты с частными планами.
@@ -38,6 +48,8 @@ docker compose down
 - [Обработка](docs/ai-pipeline.md), [OpenAPI](api/openapi.yaml), [новый эксперимент](docs/experiments/lab2.md), [прототип](frontend/prototype/index.html).
 - [Схема SQLite](database/schema.sql), [ERD](database/erd.puml), [тест-план](docs/quality/test-plan.md), [угрозы](docs/quality/threat-model.md), [приёмка](docs/quality/dod.md), [защита](docs/defense.md).
 
-### До приёмки
+## Качество и приёмка
 
-Собрано 24 снимка для разметки. Подтверждённых пар в репозитории пока нет. Синтетические проверки не измеряют качество на объявлениях. Внешнее прохождение UC и интервью не проведены. Нужны подтверждение запуска Compose после изменений, скриншоты интерфейса и внешний адрес стенда.
+30 программно сгенерированных сценариев проверяют контракт. [Пилот](docs/quality/pilot/labels.json) включает 10 train и 11 dev. На десяти черновых контурах получили IoU 0,7808 и 5/10 при пороге 0,85. Цель 8/10 пока не достигнута. [Сравнение и ошибки](docs/experiments/lab2.md#пилот-на-фотографиях).
+
+В полном локальном каталоге 50 фотографий и сканов. Из них 40 кандидатов для проверки вне train. Человек пока не подтвердил ни одной пары. Нужны проверка происхождения и совпадений, проверка разметки, независимая оценка и отдельный набор для сдачи. [Порядок сверки и экспорта](docs/quality/golden-dataset-plan.md). Интервью и [внешнее прохождение UC](docs/use-cases/protocol.md) не проводились.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantrace · Сверка планов</title><link rel="stylesheet" href="/review.css">
+<script src="/review.js" defer></script></head>
+<body>
+<header><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7"><path d="M3 29V3h16v7h10v19H3ZM3 17h11v12M14 17h6M19 3v7"/></svg>Plantrace</div>
+<span class="muted">Сверка разметки</span><div class="grow"></div>
+<span id="count"></span><progress id="progress" max="50" value="0"></progress><span class="local">На этом Mac</span></header>
+<main>
+<nav><h2>Планы</h2><select id="filter" aria-label="Фильтр"><option value="">Все снимки</option><option value="dev">Разработка</option><option value="train">Обучение</option><option value="reserve">Резерв</option><option value="blind">Слепая проверка</option><option value="pending">Без решения</option><option value="done">Проверены</option></select><div id="list"></div></nav>
+<section>
+<div class="bar"><h1 id="title">Загрузка…</h1><span id="size" class="muted"></span><div class="grow"></div><button id="prev" title="Предыдущий план">←</button><button id="next" title="Следующий план">→</button></div>
+<div class="bar tools"><select id="tool" aria-label="Инструмент"><option value="boundary">Контур</option><option value="walls">Стена</option><option value="negative">Помеха</option><option value="delete">Удалить точку</option></select>
+<button id="undo">Отменить</button><button id="clear">Очистить</button>
+<label class="inline"><input id="show" type="checkbox" checked>Разметка</label>
+<div class="grow"></div><button id="minus" aria-label="Уменьшить">−</button><button id="fit">100%</button><button id="plus" aria-label="Увеличить">+</button></div>
+<div id="viewport"><canvas id="canvas" aria-label="Фотография с редактируемым контуром"></canvas></div>
+<div class="legend"><span>Контур</span><span>Стены</span><span>Помехи</span><span>Уточнить</span><div class="grow"></div><small id="points"></small></div>
+<p id="tip"></p></section>
+<aside>
+<div class="scroll"><div class="bar"><h2>Решение</h2><span id="state"></span></div>
+<p id="hint"></p>
+<label>Сценарий<select id="expected"><option value="ok">UC1 · Можно сверять</option><option value="review">UC2 · Нужна проверка</option><option value="retake">UC3 · Переснять</option></select></label>
+<label>Балкон или лоджия<select id="balcony"><option value="">Пока не решено</option><option value="none">Не вижу на плане</option><option value="excluded">Оставить снаружи</option><option value="included">Включить по разметке</option></select></label>
+<label>Особенность<input id="edge" maxlength="160"></label>
+<label>Заметка<textarea id="note" rows="3" maxlength="1200"></textarea></label>
+<div class="bar"><label class="grow">Выборка<select id="split"><option value="train">train</option><option value="dev">dev</option><option value="reserve">Резерв</option><option value="blind">blind</option></select></label>
+<label class="grow">Код квартиры<input id="apartment" maxlength="80"></label></div>
+<div class="bar"><label class="grow">Серия<input id="series" maxlength="80"></label><label class="grow">Источник<input id="source" maxlength="80"></label></div>
+<details><summary>Как проверить группы</summary><p>Одна квартира — один пример. Для пересъёмок и зеркал используйте тот же код. Укажите серию планировки и код объявления без адреса и телефона. Не придумывайте коды вместо проверки. Если данных нет, сохраните черновик. До выбора blind сверьте совпадения с train и dev.</p></details>
+<label class="check"><input id="checked" type="checkbox"><span id="checkLabel">Сверил границу и спорные объекты</span></label>
+<label class="check"><input id="groups" type="checkbox">Проверил квартиру, серию и источник</label>
+</div>
+<footer><div role="status" id="message"></div><div class="bar"><button id="draft">Сохранить черновик</button><button id="approve" disabled>Подтвердить</button></div></footer>
+</aside>
+</main></body></html>

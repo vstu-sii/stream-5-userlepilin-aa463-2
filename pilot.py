@@ -34,7 +34,9 @@ def dataset(path=LABELS):
             if not r["walls"] or not r["negative"]:
                 raise ValueError("missing sparse labels")
         elif r["split"] == "dev":
-            if r["expected"] not in ("ok","review","retake") or bool(r["boundary"]) == (r["expected"] == "retake"):
+            if r["expected"] not in ("ok", "review", "retake") or bool(r["boundary"]) == (
+                r["expected"] == "retake"
+            ):
                 raise ValueError("invalid reference")
         else:
             raise ValueError("no other split is allowed in the pilot")
@@ -51,7 +53,11 @@ def measure(rows, beta, fallback=False):
         score = None
         if row["boundary"]:
             size = tuple(row["size"])
-            score = iou(polygon(size, j["contour"]),polygon(size,row["boundary"])) if j["contour"] else 0.0
+            score = (
+                iou(polygon(size, j["contour"]), polygon(size, row["boundary"]))
+                if j["contour"]
+                else 0.0
+            )
         results[row["id"]] = (j["status"], score, j["fallback"])
     return results
 
@@ -59,17 +65,35 @@ def measure(rows, beta, fallback=False):
 def main():
     rows = dataset()
     fit = fit_probes(LABELS, [r for r in rows if r["split"] == "train"])
-    np.testing.assert_allclose(fit["beta"],vision.BETA,atol=1e-4)
+    np.testing.assert_allclose(fit["beta"], vision.BETA, atol=1e-4)
     print("Exploratory only. No human-approved references.")
     print(json.dumps(fit))
-    for name,beta,backup in [("synthetic",vision.SYNTHETIC_BETA,False),("real",fit["beta"],False),("default",vision.BETA,True)]:
+    for name, beta, backup in [
+        ("synthetic", vision.SYNTHETIC_BETA, False),
+        ("real", fit["beta"], False),
+        ("default", vision.BETA, True),
+    ]:
         results = measure(rows, beta, backup)
-        scores = [score for _,score,_ in results.values() if score is not None]
+        scores = [score for _, score, _ in results.values() if score is not None]
         if not scores:
             raise ValueError("no contours in dev")
-        for key,(status,score,used) in results.items():
-            print(name,key,status,round(score,4) if score is not None else "-", "fallback" if used else "")
-        print(name,"mean IoU",round(float(np.mean(scores)),4),"at least 0.85",sum(s >= .85 for s in scores),"/",len(scores))
+        for key, (status, score, used) in results.items():
+            print(
+                name,
+                key,
+                status,
+                round(score, 4) if score is not None else "-",
+                "fallback" if used else "",
+            )
+        print(
+            name,
+            "mean IoU",
+            round(float(np.mean(scores)), 4),
+            "at least 0.85",
+            sum(s >= 0.85 for s in scores),
+            "/",
+            len(scores),
+        )
 
 
 if __name__ == "__main__":
