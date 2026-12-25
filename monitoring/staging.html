@@ -3,6 +3,13 @@
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:14px 8px;border-bottom:1px solid #ddd}
 p{background:#eef4ff;padding:18px;border-radius:14px}.alert{background:#fff3de}</style>
 <h1>Plantrace · обработка снимков</h1>
-<p>Запросов со спанами — 7　 ·　 p95 — 401.0 мс　 ·　 Сигналов — 0</p>
-<table><tr><th>Trace ID</th><th>Сумма, мс</th><th>Журнал этапов</th><th>Контроль</th></tr><tr><td><code>a5c8ef68d082476397c26f22a11721c2</code></td><td>252.6</td><td>engine.analyze · review (249.5 мс) → journal.record · stored (3.1 мс)</td><td>OK</td></tr><tr><td><code>743baa656f08427787cf06b94a793e3d</code></td><td>294.1</td><td>engine.analyze · retake (291.2 мс) → journal.record · stored (2.9 мс)</td><td>OK</td></tr><tr><td><code>334819f1fb05472780f47049950c8f3f</code></td><td>401.0</td><td>engine.analyze · review (397.7 мс) → journal.record · stored (3.2 мс)</td><td>OK</td></tr><tr><td><code>15a24b006a664e9ba59e55ad5a5d69dc</code></td><td>349.2</td><td>engine.analyze · review (343.8 мс) → journal.record · stored (5.4 мс)</td><td>OK</td></tr><tr><td><code>114571e1355f4bee8c235be8922c849b</code></td><td>306.6</td><td>engine.analyze · retake (303.9 мс) → journal.record · stored (2.8 мс)</td><td>OK</td></tr><tr><td><code>4086d45152ef496488faca76f2aa667e</code></td><td>319.1</td><td>engine.analyze · review (315.3 мс) → journal.record · stored (3.8 мс)</td><td>OK</td></tr><tr><td><code>61cfacf40cbb43f3a0877dea7d82ccfc</code></td><td>316.7</td><td>engine.analyze · review (296.8 мс) → journal.record · stored (19.9 мс)</td><td>OK</td></tr></table>
+<h2>Метрики HTTP</h2>
+<p>Загрузок — 3 · 2xx — 3 · 4xx — 0 ·
+Проверки готовности с 200 — 1 из 1 · 5xx всего — 0</p>
+<h2>Журнал HTTP сервера</h2>
+<small>Последняя проверка готовности и до 50 последних загрузок. Источник — строки доступа WSGI.</small>
+<table><tr><th>Время контейнера</th><th>Запрос</th><th>HTTP</th><th>Байт в ответе</th></tr><tr><td>25/Dec/2026 11:13:31</td><td>GET /health</td><td>200</td><td>66</td></tr><tr><td>25/Dec/2026 11:13:33</td><td>POST /v1/plans</td><td>200</td><td>126865</td></tr><tr><td>25/Dec/2026 11:13:32</td><td>POST /v1/plans</td><td>200</td><td>435255</td></tr><tr><td>25/Dec/2026 11:13:32</td><td>POST /v1/plans</td><td>200</td><td>277678</td></tr></table>
+<h2>Трассы приложения</h2>
+<p>Запросов со спанами — 3　 ·　 p95 — 326.6 мс　 ·　 Сигналов — 0</p>
+<table><tr><th>Trace ID</th><th>Сумма, мс</th><th>Журнал этапов</th><th>Контроль</th></tr><tr><td><code>e6f1d961b07e4d6a94117179511d930b</code></td><td>267.6</td><td>engine.analyze · retake (264.9 мс) → journal.record · stored (2.7 мс)</td><td>OK</td></tr><tr><td><code>68406f139ad148d488c21afa02082de7</code></td><td>322.8</td><td>engine.analyze · review (319.6 мс) → journal.record · stored (3.2 мс)</td><td>OK</td></tr><tr><td><code>7b3f5cabe4924b9ab33baf4bbe935a32</code></td><td>326.6</td><td>engine.analyze · review (316.8 мс) → journal.record · stored (9.8 мс)</td><td>OK</td></tr></table>
 <small>Сумма длительностей этапов без сети браузера. Снимок журнала на момент выгрузки.</small></html>
