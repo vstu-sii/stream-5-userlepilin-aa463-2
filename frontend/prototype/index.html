@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plantrace · Проверка планировки</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:5vh 20px;font:17px/1.45 system-ui;color:#172131}
+header{display:flex;justify-content:space-between;font-size:15px}h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.04em;margin-bottom:8px}
+p,small{color:#536071}label,button,a{cursor:pointer;color:#075fc4}button,label{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:#edf4ff;display:inline-block}
+label{background:#0865d7;color:white}label:focus-within{outline:3px solid #6cc}input{position:absolute;opacity:0;width:1px}
+img{display:block;max-width:100%;max-height:68vh;margin:18px auto}a{display:inline-block;margin:12px 20px 0 0}
+#status{font-weight:550;margin-top:24px}hr{border:0;border-top:1px solid #dfe4ec;margin:24px 0}
+</style>
+<header><strong>Plantrace</strong><small>Проверка одной квартиры</small></header>
+<h1>Сверьте схему с оригиналом</h1>
+<p>Выберите фото целого листа. PNG, JPEG или WebP до 8 МиБ. Фото обрабатывается на сервере и не сохраняется в журнале.</p>
+<label>Выбрать план<input type="file" id="file" accept="image/png,image/jpeg,image/webp"></label>
+<div id="status" role="status" aria-live="polite"></div>
+<section hidden id="result"><p id="reason"></p>
+<button id="toggle">Показать оригинал</button><img id="image" alt="План квартиры">
+<small>Синим показана граница, оранжевым — найденные штрихи. Сверьте проёмы и выступы перед сохранением.</small>
+<hr><nav id="downloads"></nav><small id="run"></small></section>
+<script>
+const el=id=>document.getElementById(id)
+let original, overlay
+el('toggle').onclick=()=>{
+ const showOriginal=el('image').src===overlay
+ el('image').src=showOriginal?original:overlay
+ el('toggle').textContent=showOriginal?'Показать наложение':'Показать оригинал'
+}
+el('file').onchange=async e=>{
+ const input=e.target,file=input.files[0]
+ if(!file)return
+ input.disabled=true
+ el('result').hidden=true
+ el('downloads').replaceChildren()
+ if(original)URL.revokeObjectURL(original)
+ el('status').textContent='Ищем границы и перегородки…'
+ try{
+  if(file.size>8388608)throw Error('Файл больше 8 МиБ')
+  const response=await fetch('/v1/plans',{method:'POST',body:file})
+  const data=await response.json()
+  if(!response.ok)throw Error(data.error)
+  const {report,files}=data
+  el('status').textContent=({ok:'Контур устойчив',review:'Нужна проверка',retake:'Переснимите лист'})[report.status]+' · '+report.elapsed_ms+' мс'
+  el('run').textContent='Запуск '+data.id
+  el('reason').textContent=report.reasons.join('. ')
+  original=URL.createObjectURL(file)
+  overlay='data:image/png;base64,'+files['overlay.png']
+  el('image').src=overlay
+  el('toggle').textContent='Показать оригинал'
+  el('result').hidden=false
+  if(report.status==='retake')return
+  const add=(name,url)=>{const a=document.createElement('a');a.textContent=name;a.download=name;a.href=url;el('downloads').append(a)}
+  add('plan.svg','data:image/svg+xml;base64,'+files['plan.svg'])
+  add('plan.json','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(report,null,2)))
+  add('overlay.png',overlay)
+ }catch(err){el('status').textContent=err.message}
+ finally{input.value='';input.disabled=false}
+}
+</script></html>

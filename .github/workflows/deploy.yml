@@ -1,0 +1,30 @@
+name: Deploy tested image
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  production:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PLANTRACE_PRODUCTION == 'enabled'
+    runs-on: [self-hosted, linux, x64, plantrace-production]
+    environment: production
+    concurrency: plantrace-production
+    timeout-minutes: 10
+    env:
+      PLANTRACE_PORT: '8877'
+      RELEASE_TAG: ${{ github.sha }}
+      COMPOSE_FILE: compose.dev.yml:compose.production.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: plantrace-image
+          path: dist
+      - name: Deploy the exact image exercised in staging
+        run: |
+          docker load -i dist/plantrace.tar.gz
+          docker image inspect "plantrace:$RELEASE_TAG" >/dev/null
+          docker compose up --no-build --wait --wait-timeout 90 -d
+          curl -fsS --max-time 5 "http://127.0.0.1:$PLANTRACE_PORT/health"

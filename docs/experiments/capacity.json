@@ -1,0 +1,200 @@
+[
+  {
+    "utc": "2026-12-25T06:42:08.031957+00:00",
+    "clients": 8,
+    "p95_ms": 4629.43,
+    "responses": 18,
+    "rps": 3.887,
+    "samples": [
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1701.05
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1481.6
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1198.2
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1919.31
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 940.63
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 4629.43
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 639.83
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 388.04
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1767.41
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1733.79
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1714.54
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1694.52
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1632.99
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1696.41
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1715.34
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1707.75
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1780.88
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1736.32
+      }
+    ]
+  },
+  {
+    "utc": "2026-12-25T06:42:12.662593+00:00",
+    "clients": 10,
+    "p95_ms": 4522.38,
+    "responses": 18,
+    "rps": 3.978,
+    "samples": [
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 236.28
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 519.96
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 756.94
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 983.71
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1265.74
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1743.83
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1501.98
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 4060.79
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 4522.38
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 4282.04
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1798.42
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1753.61
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1738.18
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1793.49
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1762.89
+      },
+      {
+        "id": "PT-002",
+        "status": "review",
+        "ms": 1750.15
+      },
+      {
+        "id": "PT-015",
+        "status": "review",
+        "ms": 1789.47
+      },
+      {
+        "id": "PT-014",
+        "status": "retake",
+        "ms": 1746.64
+      }
+    ]
+  }
+]
