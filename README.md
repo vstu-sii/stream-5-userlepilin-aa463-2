@@ -1,10 +1,18 @@
 # Plantrace · БЗ28
 
+## Тестирование и метрики · работа 5
+
+[Релиз и запуск](docs/ml-documentation.md) · [Качество](docs/quality/final-quality-report.md) · [Метрики](docs/ml-final-metrics.md) · [Эксперименты](docs/experiments/lab5.md) · [Надёжность](docs/reliability.md) · [Нагрузка](docs/load-testing.md) · [Отказы](docs/failure-scenarios.md) · [Риски](docs/quality/final-security-report.md).
+
+[North Star](docs/north-star.md) · [Оценка по PRD](docs/acceptance.md) · [Показ](docs/demo-narrative.md) · [Проверяемые факты](docs/quality/trust-facts.md).
+
+На теге v2.1.0-lab5 обработали 30 реальных снимков, включая 19 ранее отложенных. Порог IoU 0,85 прошли 16 из 29 контуров при цели 24. p95 составил 472,5 мс. Исправление v2.1.0-lab5.1 сохранило реализацию модели и устранило конфликт имён в тестах. Нужна ручная сверка.
+
 ## Инфраструктура · работа 4
 
 [Staging и выпуск](docs/environments.md) · [Дашборд](monitoring/staging.html) · [A/B](docs/experiments/lab4.md) · [Стоимость](docs/ml-cost.md) · [Модель](docs/ml-changes.md) · [Требования v3](docs/use-cases/requirements-v3.md) · [MVP](docs/mvp-scope.md) · [Остаток](docs/burndown.md) · [Приёмки](docs/acceptance.md).
 
-Локальный staging прошёл три API-запроса и четыре браузерных сценария. CI проверяет все 11 dev, 19 blind сохранены до заморозки. Выкладка на сервер ещё не включена.
+Локальный staging прошёл три API-запроса и четыре браузерных сценария. CI проверяет все 11 dev, 19 blind в ЛР4 исключены из CI. Выкладка на сервер ещё не включена.
 
 ## MVP · работа 3
 
