@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from annotation.store import Store, check_groups, simple
+from annotation.store import Store, check_groups, review_queue, simple
 from evals import validate
 from plantrace.engine import encode
 
@@ -98,6 +98,74 @@ class Review(unittest.TestCase):
             self.store.save(dict(self.row, action="draft", boundary=[[-1, 0]]))
         with self.assertRaises(ValueError):
             self.store.save(dict(self.row, action="draft", expected="retake"))
+
+    def test_unknown_listing_stays_unknown(self):
+        decision = dict(self.row, action="approve", checked=True, balcony="excluded")
+        with self.assertRaises(ValueError):
+            self.store.save(decision)
+        signed = self.store.save(dict(decision, groups=True))
+        self.assertTrue(self.open().rows()[0]["visual_duplicate_check"])
+        for field in ("apartment", "series", "source"):
+            self.assertEqual(signed[field], "")
+        validate([signed])
+        for change in (dict(pixels=""), dict(visual_duplicate_check=False), dict(reviewed_at=None)):
+            with self.assertRaises(ValueError):
+                validate([dict(signed, **change)])
+        with self.assertRaises(ValueError):
+            self.store.export(golden=True)
+        self.assertFalse((self.root / "plantrace-golden.json").exists())
+
+    def test_retake_without_balcony_guess(self):
+        signed = self.store.save(dict(
+            self.row, action="approve", checked=True, groups=True, expected="retake", boundary=[]
+        ))
+        self.assertEqual(signed["uc"], "UC3")
+        self.assertFalse(signed["balcony"])
+
+    def test_review_queue_does_not_assign_splits(self):
+        rows = [
+            dict(self.row, id=str(n), sha256=str(n),
+                 split="train" if n < 10 else "dev" if n < 21 else "reserve",
+                 expected="retake" if n == 49 else "review" if n > 20 else "ok")
+            for n in range(50)
+        ]
+        original = json.dumps(rows)
+        queue = review_queue(rows)
+        self.assertEqual(len(set(queue)), 30)
+        self.assertEqual(queue[:11], [str(n) for n in range(10, 21)])
+        self.assertTrue(all(int(n) >= 10 for n in queue))
+        self.assertIn("49", queue)
+        self.assertEqual(json.dumps(rows), original)
+
+    def test_golden_is_separate_from_training(self):
+        # All records here use generated inputs in the temporary fixture.
+        cases = []
+        for i in range(31):
+            im = Image.new("RGB", (64, 64), (i, 2, 3))
+            raw = encode(im)
+            filename = f"{i}.png"
+            (self.root / filename).write_bytes(raw)
+            cases.append(dict(
+                self.row, id=f"PT-{i+1:03d}", file=filename,
+                sha256=hashlib.sha256(raw).hexdigest(),
+                pixels=hashlib.sha256(im.tobytes()).hexdigest(),
+                split="train" if i == 30 else "dev" if i < 11 else "reserve"
+            ))
+        self.store.base = cases
+        self.store.fixed = {r["id"]:r["split"] for r in cases if r["split"] != "reserve"}
+        for i, case in enumerate(cases[:30]):
+            self.store.save(dict(
+                case, split="dev" if i < 11 else "blind",
+                expected="retake" if i == 29 else "review" if i >= 10 else "ok",
+                boundary=[] if i == 29 else case["boundary"], balcony="none",
+                action="approve", checked=True, groups=True,
+            ))
+        exported = json.loads(self.store.export(golden=True).read_text())
+        self.assertEqual(len(exported), 30)
+        self.assertEqual({r["uc"] for r in exported}, {"UC1", "UC2", "UC3"})
+        self.assertNotIn("train", {r["split"] for r in exported})
+        with self.assertRaises(ValueError):
+            self.store.export()
 
     def test_reject_leaks(self):
         first = dict(self.row, apartment="a", source="blue", series="s", approved=True)

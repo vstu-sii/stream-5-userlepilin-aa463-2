@@ -39,14 +39,22 @@ def validate(rows):
             if row["pixels"] in pixels:
                 raise ValueError("duplicate decoded pixels")
             pixels.add(row["pixels"])
-        if str(row["apartment"]).casefold().strip() in apartments:
+        apartment = " ".join(str(row["apartment"]).casefold().split())
+        if apartment and apartment in apartments:
             raise ValueError("one photo per apartment")
-        apartments.add(str(row["apartment"]).casefold().strip())
+        if apartment:
+            apartments.add(apartment)
         if row["sha256"] in hashes:
             raise ValueError("duplicate photo")
         hashes.add(row["sha256"])
         for field in ("apartment", "series", "source", "sha256"):
             value = row[field]
+            # Missing provenance stays missing. A visual review is weaker than
+            # verified listing IDs and never replaces either file fingerprint.
+            if field != "sha256" and value == "" and row.get("visual_duplicate_check") is True:
+                if not row.get("pixels") or not row.get("reviewed_at"):
+                    raise ValueError("visual check needs pixel hash and review timestamp")
+                continue
             if (
                 not isinstance(value, str)
                 or not value.strip()

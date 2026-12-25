@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 
-from .store import ROOT, Store
+from .store import ROOT, Store, review_queue
 
 
 def handler(store):
@@ -38,7 +38,9 @@ def handler(store):
             if not self.allowed():
                 return self.respond({}, status=403)
             if self.path == "/rows":
-                return self.respond({"rows": store.rows(), "fixed": store.fixed})
+                return self.respond(
+                    {"rows": store.rows(), "fixed": store.fixed, "queue": review_queue(store.base)}
+                )
             if self.path in ["/", "/review.css", "/review.js"]:
                 file = Path(__file__).with_name(self.path[1:] or "index.html")
             elif self.path.startswith("/photo/") and self.path[7:] in store.files:
@@ -71,7 +73,7 @@ def handler(store):
 
 def main():
     parser = argparse.ArgumentParser(description="Сверка разметки без прогноза модели")
-    parser.add_argument("mode", choices=["serve", "check", "export"], default="serve", nargs="?")
+    parser.add_argument("mode", choices=["serve", "check", "golden", "export"], default="serve", nargs="?")
     parser.add_argument("--port", type=int, default=8875)
     args = parser.parse_args()
     store = Store(ROOT.parent.parent / "dataset", ROOT.parent / "private/review")
@@ -80,13 +82,15 @@ def main():
     rows = store.rows()
     print(f"Оригиналы {len(rows)}, сверено человеком {sum(x['approved'] for x in rows)}")
     if args.mode == "check":
+        tests = [r for r in rows if r["approved"] and r["split"] in ("dev", "blind")]
+        print("ЛР2", len(tests), "из 30", *(f"{u}={sum(r['uc']==u for r in tests)}" for u in ("UC1","UC2","UC3")))
         for split in ("train", "dev", "reserve", "blind"):
             group = [r for r in rows if r["split"] == split]
             print(split, len(group), "подтверждено", sum(x["approved"] for x in group))
         return
-    if args.mode == "export":
+    if args.mode in ("golden", "export"):
         try:
-            print(store.export())
+            print(store.export(golden=args.mode == "golden"))
         except ValueError as e:
             parser.error(str(e))
         return

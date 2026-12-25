@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
 const fields = ['expected','split','apartment','series','source','edge','balcony','note'];
-let rows=[], fixed={}, row, image, edits=[], start, drag, point, zoom=1, dirty=false, busy=false;
+let rows=[], queue=[], fixed={}, row, image, edits=[], start, drag, point, zoom=1, dirty=false, busy=false;
 const copy = v => structuredClone(v);
 const tips = {
   boundary:'Двигайте вершины мышью. Щелчок по стороне вставляет точку. После очистки ставьте вершины по порядку. Замыкание автоматическое.',
@@ -16,11 +16,14 @@ function message(text,error=false){
 }
 function options(){
   const f=$('filter').value;
+  if(f==='lab')return queue.map(id=>rows.find(r=>r.id===id));
+  if(f==='extra')return rows.filter(r=>r.split!=='train'&&!queue.includes(r.id));
   return rows.filter(r=>!f || r.split===f || (f==='pending'&&!r.approved) || (f==='done'&&r.approved));
 }
 function list(){
-  const done=rows.filter(r=>r.approved).length;
-  $('count').title=done+' из '+rows.length+' подтверждено';
+  const done=rows.filter(r=>r.approved&&r.split!=='train').length;
+  $('count').title=done+' из 30 пар ЛР2';
+  $('progress').max=30;
   $('progress').value=done;
   const items=options();
   $('list').replaceChildren(...items.map(r=>{
@@ -37,7 +40,8 @@ function list(){
   $('prev').disabled=i<=0;$('next').disabled=i>=items.length-1;
 }
 function ready(){
-  $('approve').disabled=busy || !$('checked').checked || !$('groups').checked || row.split==='reserve';
+  $('balconyLabel').hidden=row.expected==='retake';
+  $('approve').disabled=busy || !image || !$('checked').checked || !$('groups').checked || row.split==='reserve' || (row.expected!=='retake'&&!row.balcony);
   $('draft').disabled=busy || !dirty;
   $('undo').disabled=!edits.length;
   $('state').classList.toggle('edited',dirty||row.version>0&&!row.approved);
@@ -53,6 +57,9 @@ function changed(){
 function load(r){
   if(!r||busy||(dirty&&!confirm('Перейти без сохранения правок?')))return false;
   row=copy(r);zoom=1;edits=[];dirty=false;start=drag=point=null;image=null;
+  if(row.split==='reserve'&&['lab','extra'].includes($('filter').value))row.split='blind';
+  $('metadata').open=false;
+  for(const name of ['walls','negative'])document.querySelector('[data-mode='+name+']').hidden=row.split!=='train';
   $('title').textContent=row.id;$('size').textContent=row.size.join(' × ')+' px';
   for(const name of fields)$(name).value=row[name];
   $('split').disabled=!!fixed[row.id];$('split').querySelector('[value=train]').disabled=!fixed[row.id];
@@ -63,7 +70,7 @@ function load(r){
   list();ready();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'});
   canvas.width=1;canvas.height=1;
   const photo=new Image();
-  photo.onload=()=>{if(row.id===r.id){image=photo;fit()}};
+  photo.onload=()=>{if(row.id===r.id){image=photo;fit();ready()}};
   photo.onerror=()=>message('Не удалось открыть оригинал',true);
   photo.src='/photo/'+r.id;
   return true;
@@ -94,8 +101,10 @@ function draw(){
   }
   function rect([x,y,u,v],c){line([[x,y],[u,y],[u,v],[x,v]],c,true)}
   ctx.setLineDash([5,4]);for(const box of row.unknown)rect(box,'#ae8000');ctx.setLineDash([]);
-  for(const box of row.negative)rect(box,'#be2374');
-  for(const wall of row.walls)line(wall,'#e9610c');
+  if(row.split==='train'){
+    for(const box of row.negative)rect(box,'#be2374');
+    for(const wall of row.walls)line(wall,'#e9610c');
+  }
   line(row.boundary,'#0060fa',true);
   for(const vertex of row.boundary)dot(vertex,'#0060fa');
   if(start){dot(start,'#e9610c');if(point)line([start,point],'#e9610c')}
@@ -120,8 +129,8 @@ canvas.onpointerdown=e=>{
     const wall=row.walls.findIndex(w=>distance(p,...w)<9);
     const box=row.negative.findIndex(([a,b,c,d])=>a<=p[0]&&p[0]<=c&&b<=p[1]&&p[1]<=d);
     if(idx>=0){before();poly.splice(idx,1)}
-    else if(wall>=0){before();row.walls.splice(wall,1)}
-    else if(box>=0){before();row.negative.splice(box,1)}
+    else if(row.split==='train'&&wall>=0){before();row.walls.splice(wall,1)}
+    else if(row.split==='train'&&box>=0){before();row.negative.splice(box,1)}
   }else if(tool==='boundary'){
     if(row.expected==='retake'){message('Сначала выберите UC1 или UC2.',true);return}
     before();
@@ -157,9 +166,25 @@ function setMode(mode){
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
 $('help').onclick=()=>$('guide').showModal();
 $('dismiss').onclick=()=>$('guide').close();
+$('compare').onclick=()=>{
+  function preview(r,figure=document.createElement('figure')){
+    const img=new Image(), caption=document.createElement('figcaption');
+    img.alt=r.id;img.loading='lazy';img.src='/photo/'+r.id;
+    caption.textContent=r.id+(r.split==='train'?' · обучение':'');
+    figure.replaceChildren(img,caption);
+    return figure;
+  }
+  preview(row,$('current'));
+  const rest=rows.filter(r=>r.id!==row.id);
+  rest.sort((a,b)=>Number(b.split==='train')-Number(a.split==='train'));
+  $('others').replaceChildren(...rest.map(r=>preview(r)));
+  $('gallery').showModal();$('others').scrollTop=0;
+};
+$('closeGallery').onclick=()=>$('gallery').close();
+$('gallery').onclose=()=>{$('current').replaceChildren();$('others').replaceChildren()};
 $('show').onchange=draw;
 document.addEventListener('keydown',e=>{
-  if($('guide').open || e.target.matches('input,textarea,select') || busy)return;
+  if($('guide').open || $('gallery').open || e.target.matches('input,textarea,select') || busy)return;
   if(e.key==='Escape'){start=null;draw()}
   if(e.key==='ArrowRight')$('next').click();
   if(e.key==='ArrowLeft')$('prev').click();
@@ -171,7 +196,7 @@ $('fit').onclick=()=>{zoom=1;fit()};
 new ResizeObserver(fit).observe($('viewport'));
 $('prev').onclick=()=>{const v=options();load(v[v.findIndex(r=>r.id===row.id)-1])};
 $('next').onclick=()=>{const v=options();load(v[v.findIndex(r=>r.id===row.id)+1])};
-$('filter').onchange=()=>{list();const v=options();if(v.length&&!dirty&&!v.some(r=>r.id===row.id))load(v[0])};
+$('filter').onchange=()=>{list();const v=options();if(v.length&&!dirty)load(v.find(r=>r.id===row.id)||v[0])};
 for(const name of fields)$(name).oninput=()=>{
   if(name==='expected'){
     if($('expected').value==='retake'&&row.boundary.length){
@@ -184,7 +209,7 @@ for(const name of fields)$(name).oninput=()=>{
 $('checked').onchange=$('groups').onchange=ready;
 async function save(action){
   if(busy)return;
-  if(action==='approve'&&!confirm('Подтвердить личную проверку '+row.id+'?'))return;
+  let next;
   busy=true;ready();
   document.querySelector('main').inert=true;
   try{
@@ -195,11 +220,18 @@ async function save(action){
     rows[rows.findIndex(r=>r.id===row.id)]=result;row=copy(result);dirty=false;edits=[];
     $('checked').checked=$('groups').checked=false;list();
     message(result.approved?'Проверка записана.':'Черновик сохранён на Mac.');
+    if(result.approved&&['lab','extra'].includes($('filter').value)){
+      const v=options(),i=v.findIndex(r=>r.id===row.id);
+      next=v.slice(i+1).concat(v.slice(0,i)).find(r=>!r.approved);
+      if(rows.filter(r=>r.approved&&r.split!=='train').length>=30){
+        next=null;message('30 пар набрано. Проверьте состав выборки.');
+      }
+    }
   }catch(e){message(e.message,true)}
-  finally{busy=false;document.querySelector('main').inert=false;ready()}
+  finally{busy=false;document.querySelector('main').inert=false;ready();if(next)load(next)}
 }
 $('approve').onclick=()=>save('approve');$('draft').onclick=()=>save('draft');
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
 fetch('/rows').then(v=>v.json()).then(data=>{
-  rows=data.rows;fixed=data.fixed;load(rows.find(r=>r.split==='dev'&&!r.approved)||rows[0]);
+  rows=data.rows;fixed=data.fixed;queue=data.queue;load(options().find(r=>!r.approved)||options()[0]||rows[0]);
 }).catch(e=>message('Ошибка загрузки. '+e.message,true));

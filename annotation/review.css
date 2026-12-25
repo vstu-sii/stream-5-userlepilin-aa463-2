@@ -68,6 +68,16 @@ aside {border-left:1px solid var(--line)}
 .scroll label {display:block;font-size:12.5px;font-weight:500;color:#65656d;margin-bottom:14px}
 .scroll input:not([type=checkbox]),.scroll select,textarea {display:block;width:100%;margin-top:5px;font-size:14px;font-weight:400;color:#252529}
 .scroll select:disabled {background:#f6f6f7;color:#66666e}
+[hidden] {display:none!important}
+#metadata {font-size:13px;color:var(--muted);margin-bottom:14px}
+#metadata summary {cursor:pointer;margin-bottom:10px}
+#compare {width:100%;margin-bottom:6px;font-size:13px}
+#gallery {width:min(1200px,95vw)}
+.comparison {display:grid;grid-template-columns:30% 1fr;gap:16px;margin-top:14px;height:70dvh}
+.comparison figure {margin:0;text-align:center;min-width:0;font-size:12px;color:var(--muted)}
+.comparison img {display:block;width:100%;height:135px;object-fit:contain;margin:0 auto 5px}
+#current img {height:calc(70dvh - 32px)}
+#others {display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;overflow:auto}
 textarea {resize:vertical;min-height:60px;line-height:1.4}
 .pair {display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
 .scroll .check {display:flex;align-items:center;gap:8px;color:#303036;cursor:pointer;margin:8px 0;font-size:13px;font-weight:400}

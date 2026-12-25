@@ -19,6 +19,16 @@ TEXT = ("apartment", "source", "series", "edge", "note", "balcony")
 EDITABLE = (*TEXT, "split", "expected", "boundary", "walls", "negative")
 
 
+def review_queue(base):
+    """Order proposals only. Never assign a split or approve a reference here."""
+    dev = [r for r in base if r["split"] == "dev"]
+    reserve = [r for r in base if r["split"] == "reserve"]
+    # Give rarer outcomes a place, then sample ambiguous plans by stable file hash.
+    counts = {k: sum(r["expected"] == k for r in reserve) for k in UC}
+    reserve.sort(key=lambda r: (counts[r["expected"]], r["sha256"]))
+    return [r["id"] for r in (dev + reserve)[:30]]
+
+
 def write_json(path, value):
     with tempfile.NamedTemporaryFile("w", dir=path.parent, encoding="utf8", delete=False) as f:
         json.dump(value, f, ensure_ascii=False, indent=2)
@@ -172,15 +182,15 @@ class Store:
             return
         if not r.get("reviewed_at") or type(r["approved"]) is not bool:
             raise ValueError("Нет записи о проверке человеком")
-        if r["balcony"] not in ["none", "excluded", "included"] or not r["edge"]:
+        if not r["edge"] or (
+            r["expected"] != "retake" and r["balcony"] not in ["none", "excluded", "included"]
+        ):
             raise ValueError("Укажите особенность снимка и решение о балконе")
         if r["split"] == "reserve":
             raise ValueError("Выберите dev или blind после проверки повторов")
         for field in ("apartment", "series", "source"):
-            if r[field].lower() in {"", "-", "?", "unknown", "нет", "неизвестно"}:
-                raise ValueError(
-                    "Укажите коды квартиры, серии и источника. Без них сохраните черновик"
-                )
+            if r[field].lower() in {"-", "?", "unknown", "нет", "неизвестно"}:
+                raise ValueError("Оставьте неизвестные коды пустыми")
         validate([r])
         raw = checked_image(self.dataset / "index.csv", r)
         if fixed == "train":
@@ -204,6 +214,7 @@ class Store:
             r[k] = r[k].strip()
         r.update(
             approved=final,
+            visual_duplicate_check=final,
             walls_approved=final and r["split"] == "train",
             uc=UC[r["expected"]],
             version=old["version"] + 1,
@@ -216,18 +227,24 @@ class Store:
         self.edits = new
         return r
 
-    def export(self):
+    def export(self, *, golden=False):
         rows = self.rows()
         check_groups(rows)
-        if any(not r["approved"] for r in rows if r["id"] in self.fixed):
+        if not golden and any(not r["approved"] for r in rows if r["id"] in self.fixed):
             raise ValueError("Сначала сверяем группы и разметку всех 21 использованных снимков")
-        ready = [r for r in rows if r["approved"]]
+        ready = [r for r in rows if r["approved"] and (not golden or r["split"] != "train")]
         for r in ready:
             self.verify(r, True)
         validate(ready)
         tests = [r for r in ready if r["split"] != "train"]
         if not 30 <= len(tests) <= 50 or set(r["uc"] for r in tests) != set(UC.values()):
             raise ValueError(f"Готово {len(tests)} проверочных пар. Нужны 30–50 с UC1, UC2 и UC3")
+        if golden:
+            if 3 * sum(r["uc"] in ("UC2", "UC3") for r in tests) < len(tests):
+                raise ValueError("Проверьте, что не меньше трети пар покрывают UC2 или UC3")
+            target = self.dataset / "plantrace-golden.json"
+            write_json(target, tests)
+            return target
         if 3 * sum(r["split"] == "blind" for r in ready) < len(ready):
             raise ValueError("Оставьте под blind хотя бы треть независимых квартир")
         target = self.dataset / "plantrace-reviewed.json"

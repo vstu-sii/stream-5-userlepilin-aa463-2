@@ -14,7 +14,7 @@
 </header>
 <main>
 <nav>
-<select id="filter" aria-label="Фильтр"><option value="">Все планы</option><option value="dev">Разработка</option><option value="train">Обучение</option><option value="reserve">Резерв</option><option value="blind">Слепая проверка</option><option value="pending">Без решения</option><option value="done">Проверены</option></select>
+<select id="filter" aria-label="Фильтр"><option value="lab">ЛР2 · 30 планов</option><option value="extra">На замену</option><option value="">Все планы</option><option value="dev">Разработка</option><option value="train">Обучение</option><option value="reserve">Резерв</option><option value="blind">Слепая проверка</option><option value="pending">Без решения</option><option value="done">Проверены</option></select>
 <div id="list"></div></nav>
 <section>
 <div class="bar tools">
@@ -32,22 +32,30 @@
 <aside>
 <div class="scroll"><div class="bar head"><h2>Разметка</h2><span id="state" tabindex="0"></span></div>
 <label>Сценарий<select id="expected"><option value="ok">UC1 · Сохранить</option><option value="review">UC2 · Проверить</option><option value="retake">UC3 · Переснять</option></select></label>
-<label>Балкон / лоджия<select id="balcony"><option value="">Выбрать</option><option value="none">Нет</option><option value="excluded">За контуром</option><option value="included">В контуре</option></select></label>
+<label id="balconyLabel">Балкон / лоджия<select id="balcony"><option value="">Выбрать</option><option value="none">Нет</option><option value="excluded">За контуром</option><option value="included">В контуре</option></select></label>
 <label>Особенность<input id="edge" maxlength="160"></label>
 <label>Заметка<textarea id="note" rows="3" maxlength="1200"></textarea></label>
+<details id="metadata"><summary>Группы и выборка</summary>
 <div class="pair"><label>Выборка<select id="split"><option value="train">train</option><option value="dev">dev</option><option value="reserve">Резерв</option><option value="blind">blind</option></select></label>
 <label>Квартира<input id="apartment" maxlength="80"></label></div>
 <div class="pair"><label>Серия<input id="series" maxlength="80"></label><label>Источник<input id="source" maxlength="80"></label></div>
+</details>
+<button id="compare">Сравнить планы</button>
 <label class="check"><input id="checked" type="checkbox"><span id="checkLabel">Контур проверен</span></label>
-<label class="check"><input id="groups" type="checkbox">Повторы исключены</label>
+<label class="check"><input id="groups" type="checkbox">Не вижу повторов</label>
 </div>
 <footer><div role="status" id="message"></div><div class="pair"><button id="draft" title="Сохранить черновик">Сохранить</button><button id="approve" disabled>Подтвердить</button></div></footer>
 </aside>
 </main>
+<dialog id="gallery">
+<div class="bar"><h2>Сравнение планов</h2><div class="grow"></div><button id="closeGallery">Готово</button></div>
+<div class="comparison"><figure id="current"></figure><div id="others"></div></div>
+</dialog>
 <dialog id="guide"><div class="bar"><h2>Разметка</h2><div class="grow"></div><button id="dismiss" title="Закрыть" aria-label="Закрыть"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <p id="tip"></p>
 <p>Синяя линия — граница по внутренней стороне стен. Оранжевые отрезки — стены, розовые рамки — помехи, жёлтый пунктир — спорные зоны.</p>
-<p>Одна квартира — один код для всех её снимков. Укажите серию планировки и код объявления без адреса и телефона. Проверьте зеркала и повторы до выбора blind.</p>
+<p>Сравните форму комнат и проходы, включая зеркальные планы. При возможном повторе пропустите снимок и возьмите другой из «На замену». Неизвестные коды оставьте пустыми.</p>
+<p>В очереди ЛР2 сначала идут планы разработки. Для резерва предложена слепая выборка. Выбор можно изменить в «Группы и выборка».</p>
 <p>Сохранение оставляет черновик. Подтверждайте только проверенные снимки. Новая правка снимает подтверждение при сохранении.</p>
 </dialog>
 </body></html>
