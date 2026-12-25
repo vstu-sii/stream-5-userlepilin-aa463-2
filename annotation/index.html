@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantrace · Разметка</title><link rel="stylesheet" href="/review.css">
+<script src="/review.js" defer></script></head>
+<body>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 29V3h16v7h10v19H3ZM3 17h11v12M14 17h6M19 3v7"/></svg>Plantrace</div>
+<div class="group"><button id="prev" title="Предыдущий план" aria-label="Предыдущий план"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button id="next" title="Следующий план" aria-label="Следующий план"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button></div>
+<div class="bar"><h1 id="title">…</h1><span id="size"></span></div>
+<div class="grow"></div>
+<span id="count" tabindex="0"><span id="total">0 из 30</span><progress id="progress" max="30" value="0" aria-label="Подтверждённые планы"></progress></span>
+<span class="icon" title="Оригиналы и правки остаются на Mac"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10h12v10H6z M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+<button id="help" title="Справка" aria-label="Справка"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1m0 3h.01"/></svg></button>
+</header>
+<main>
+<nav aria-label="Список планов">
+<select id="filter" aria-label="Фильтр"><option value="lab">ЛР2 · 30 планов</option><option value="extra">На замену</option><option value="">Все планы</option><option value="dev">Разработка</option><option value="train">Обучение</option><option value="reserve">Резерв</option><option value="blind">Слепая проверка</option><option value="pending">Без решения</option><option value="done">Проверены</option></select>
+<div id="list"></div></nav>
+<section>
+<div class="bar tools">
+<button id="eye" aria-label="Скрыть разметку" aria-keyshortcuts="Space" disabled>
+<svg aria-hidden="true" viewBox="0 0 32 26">
+<g class="eyeOpen">
+<path d="M2 13C8 2 24 2 30 13C24 24 8 24 2 13Z"/>
+<g id="pupil"><circle cx="16" cy="13" r="5"/><circle cx="14.5" cy="11.5" r="1.4"/></g>
+</g>
+<path class="eyeClosed" d="M3 11C10 20 22 20 29 11M7 15l-2 3m8-1-1 4m7-4 1 4m5-6 2 3"/>
+</svg>
+</button>
+<div class="grow"></div>
+<div id="tool" class="group" role="group" aria-label="Инструмент">
+<button data-mode="boundary" title="Контур" aria-label="Контур" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM7 5h10M7 19h10M5 7v10M19 7v10"/></svg></button><button data-mode="walls" title="Стена" aria-label="Стена" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 16 16 5m-8 14L19 8M3 14l7 7M14 3l7 7"/></svg></button><button data-mode="negative" title="Помеха" aria-label="Помеха" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM5 11l6-6m-6 13L18 5m-5 14 6-6"/></svg></button><button data-mode="delete" title="Удалить точку или отрезок" aria-label="Удалить точку или отрезок" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 14 10-10 7 7-9 9H8l-5-5z M8 9l7 7m-4 4h10"/></svg></button>
+</div>
+<div class="group"><button id="undo" title="Отменить правку" aria-label="Отменить правку"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10h11a6 6 0 0 1 6 6v2M8 5l-5 5 5 5"/></svg></button><button id="clear" title="Очистить слой" aria-label="Очистить слой"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13m-8 4v5m4-5v5"/></svg></button></div>
+
+<div class="grow"></div>
+<div class="group"><button id="minus" title="Уменьшить" aria-label="Уменьшить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="fit" title="Вписать в окно" aria-label="Вписать в окно"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="plus" title="Увеличить" aria-label="Увеличить"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div>
+</div>
+<div id="viewport"><canvas id="canvas" aria-label="План квартиры" aria-describedby="tip"></canvas></div>
+<div id="legend">
+<span id="lineKey" class="layer">
+<button data-eye="boundary" aria-pressed="true" aria-label="Видимость контура" title="Скрыть контур"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button>
+<button data-mode="boundary" title="Изменить синий контур"><i></i>Контур квартиры</button>
+</span>
+<span id="zoneKey" class="layer">
+<button data-eye="unknown" aria-pressed="true" aria-label="Видимость спорных зон" title="Скрыть спорные зоны"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg></button>
+<button data-mode="unknown" title="Изменить углы жёлтого пунктира"><i></i>Спорная зона</button>
+</span>
+<span id="wallKey" hidden><i></i>Стена</span>
+<span id="noiseKey" hidden><i></i>Помеха</span>
+<span id="viewHint"></span>
+</div>
+</section>
+<aside aria-label="Проверка плана">
+<div class="scroll">
+<div class="bar head"><h2>Проверка</h2><span class="grow"></span><span id="state"></span></div>
+<div class="step" id="outlineStep">
+<h3><span class="num">1</span><span id="outlineTitle">Граница квартиры</span></h3>
+<p class="context" id="context"></p>
+<label for="expected" class="sr">Ожидаемый результат</label>
+<select id="expected" title="Какой результат ожидаешь от приложения?">
+<option value="ok">UC1 · План читается</option>
+<option value="review">UC2 · Нужна сверка</option>
+<option value="retake">UC3 · Нужен новый снимок</option>
+</select>
+<label class="check"><input id="checked" type="checkbox"><span id="checkLabel">Контур верный</span></label>
+</div>
+<div class="step" id="balconyLabel">
+<h3 id="balconyTitle"><span class="num">2</span>Балкон или лоджия</h3>
+<div class="segment" id="balconyOptions" role="group" aria-labelledby="balconyTitle">
+<button data-balcony="none" title="Балкона или лоджии нет">Нет</button>
+<button data-balcony="excluded" title="Балкон остаётся снаружи синей линии">За контуром</button>
+<button data-balcony="included" title="Балкон входит в синюю область">В контуре</button>
+</div>
+<p class="caption" id="balconyHint">Выбор не сдвигает синюю линию.</p>
+</div>
+<div class="step" id="duplicatesStep">
+<h3><span id="compareNumber" class="num">3</span>Похожие планы</h3>
+<button id="compare"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4" width="8" height="16" rx="1.6"/><rect x="13.5" y="4" width="8" height="16" rx="1.6"/></svg>Сравнить планы</button>
+<label class="check"><input id="groups" type="checkbox">Не вижу повторов</label>
+</div>
+<details id="extras"><summary>Заметка и данные плана</summary>
+<label>Особенность<input id="edge" maxlength="160"></label>
+<label>Заметка<textarea id="note" rows="3" maxlength="1200" aria-describedby="noteHint" placeholder="Что на снимке вызывает сомнение?"></textarea></label>
+<p class="caption" id="noteHint">Заметка сохранится на Mac вместе с черновиком или подтверждением.</p>
+<details id="metadata"><summary>Группы и выборка</summary>
+<p class="caption">Оставь неизвестные коды пустыми.</p>
+<div class="pair"><label>Выборка<select id="split"><option value="train">train</option><option value="dev">dev</option><option value="reserve">Резерв</option><option value="blind">blind</option></select></label>
+<label>Квартира<input id="apartment" maxlength="80"></label></div>
+<div class="pair"><label>Серия<input id="series" maxlength="80"></label><label>Источник<input id="source" maxlength="80"></label></div>
+</details>
+</details>
+</div>
+<footer>
+<div role="status" id="message" aria-live="polite"></div>
+<div class="pair"><button id="draft" title="Сохранить без подтверждения" disabled>В черновик</button><button id="approve" disabled>Подтвердить</button></div>
+</footer>
+</aside>
+</main>
+<dialog id="gallery" aria-labelledby="galleryTitle">
+<div class="bar"><h2 id="galleryTitle">Сравнение планов</h2><div class="grow"></div>
+<button id="backGallery" hidden>Все планы</button><button id="closeGallery">Готово</button></div>
+<p class="caption" id="galleryTip">Ищи ту же квартиру, в том числе зеркальную. Нажми на снимок, чтобы увеличить.</p>
+<div class="comparison"><figure id="current"></figure><div id="others"></div><figure id="candidate" hidden></figure></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guideTitle"><div class="bar"><h2 id="guideTitle">Как проверить план</h2><div class="grow"></div><button id="dismiss" title="Закрыть" aria-label="Закрыть"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<ol class="guideSteps">
+<li><strong>Сравни с оригиналом.</strong> Нажми глазок над планом, чтобы переключить вид. Удерживай глазок или пробел для быстрой сверки. Глазки снизу скрывают слои по отдельности.</li>
+<li><strong>Проверь общий контур.</strong> Веди синюю линию по внутреннему краю наружных стен, через вход продолжай линию стены. Комнаты отдельно не обводи.</li>
+<li><strong>Выбери результат.</strong> UC1 — план понятен. UC2 — есть спорные места. UC3 — без другого снимка нельзя восстановить границу, контур пустой.</li>
+<li><strong>Сверь спорные зоны.</strong> Нажми на жёлтый пунктир и перетащи нужный угол. Чтобы сдвинуть зону целиком, тяни за середину. Вернись к синей линии кнопкой «Контур квартиры». Отдельно укажи, где балкон.</li>
+<li><strong>Сравни планы.</strong> Проверь совпадения комнат и проходов, в том числе зеркальные. Не знаешь код квартиры, серии или источника — оставь поле пустым.</li>
+</ol>
+<div class="helpNote"><strong>Сейчас выбран инструмент</strong><p id="tip"></p></div>
+<p>«В черновик» сохраняет правки. «Подтвердить» записывает проверку на Mac и в очереди ЛР2 открывает следующий план. Модель при этом не обучается.</p>
+</dialog>
+</body></html>

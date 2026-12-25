@@ -1,0 +1,1615 @@
+[
+  {
+    "id": "PT-002",
+    "size": [
+      562,
+      960
+    ],
+    "pixels": "ec186f47e49762edf345fef34f6c90e949682dff35e1a646a162d4c718ea141a",
+    "split": "dev",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        130,
+        154
+      ],
+      [
+        489,
+        146
+      ],
+      [
+        492,
+        500
+      ],
+      [
+        298,
+        503
+      ],
+      [
+        304,
+        867
+      ],
+      [
+        146,
+        867
+      ],
+      [
+        139,
+        504
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:37:10.377744+00:00",
+    "edge": "Ниши и выступы",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-002.png",
+    "sha256": "87f0bff1633638e58f02fa3eaa447327d777edb09af9dae0797659aa44da2c39"
+  },
+  {
+    "id": "PT-005",
+    "size": [
+      720,
+      960
+    ],
+    "pixels": "d6be4ee5e92aee47b55a206ab1d32f65b9e208045491d286ef63b5e0618a3d68",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        123,
+        198
+      ],
+      [
+        336,
+        196
+      ],
+      [
+        333,
+        320
+      ],
+      [
+        628,
+        321
+      ],
+      [
+        623,
+        580
+      ],
+      [
+        444,
+        578
+      ],
+      [
+        442,
+        632
+      ],
+      [
+        207,
+        622
+      ],
+      [
+        209,
+        587
+      ],
+      [
+        165,
+        586
+      ],
+      [
+        174,
+        318
+      ],
+      [
+        124,
+        318
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:15:29.479066+00:00",
+    "edge": "Тень и сгиб",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-005.png",
+    "sha256": "6bbf4fbacbc17a246d57357b1ef5120a1e0ddb68f9d5b4681de66f68dc229160"
+  },
+  {
+    "id": "PT-007",
+    "size": [
+      969,
+      960
+    ],
+    "pixels": "45bd25a198992888bc942eb4971bb6b1dcde95a6d5cae8cbd2cc998b35b778ba",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        208,
+        224
+      ],
+      [
+        679,
+        217
+      ],
+      [
+        686,
+        679
+      ],
+      [
+        215,
+        687
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:15:48.823269+00:00",
+    "edge": "Лестница",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-007.png",
+    "sha256": "d8b96f66ee2a6ea2bac83be1fced02d0525ae8dcf3029c13a93c4749c542d50b"
+  },
+  {
+    "id": "PT-008",
+    "size": [
+      720,
+      960
+    ],
+    "pixels": "5ae955884af7ea73d9eda29ba1faec2018991f36b603673680bbf8a0da636974",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        91,
+        410
+      ],
+      [
+        649,
+        417
+      ],
+      [
+        646,
+        873
+      ],
+      [
+        82,
+        876
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:41:57.396860+00:00",
+    "edge": "Таблица и пунктир",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-008.png",
+    "sha256": "7115c5a3661f110bc13de9fec6382ef4e497c2b183aa09328e78e37d10ea49f4"
+  },
+  {
+    "id": "PT-011",
+    "size": [
+      720,
+      960
+    ],
+    "pixels": "1e6c13d447524bf74a7403611216da945480e4eb5045cbb58b267cbfcd83769b",
+    "split": "blind",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        188,
+        263
+      ],
+      [
+        666,
+        259
+      ],
+      [
+        660,
+        721
+      ],
+      [
+        196,
+        738
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:03:09.738799+00:00",
+    "edge": "Сгиб бумаги",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-011.png",
+    "sha256": "a9f5b2c9b13bab1b954c76ec476b72710eeb54ad19804f6624ddc34546d2602b"
+  },
+  {
+    "id": "PT-012",
+    "size": [
+      492,
+      618
+    ],
+    "pixels": "858e5a92774889c1659e00a5dd58f13dbbe836810d30abaa42d41c6640a7e385",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        85,
+        151
+      ],
+      [
+        183,
+        152
+      ],
+      [
+        184,
+        337
+      ],
+      [
+        379,
+        338
+      ],
+      [
+        379,
+        545
+      ],
+      [
+        183,
+        545
+      ],
+      [
+        182,
+        528
+      ],
+      [
+        88,
+        528
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:10:41.448364+00:00",
+    "edge": "Г-образный контур",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-012.png",
+    "sha256": "18ef1a180ed48d0ff57804324f6b1ef318fcdc7984115d465bec54c4c9f155df"
+  },
+  {
+    "id": "PT-013",
+    "size": [
+      1040,
+      960
+    ],
+    "pixels": "b7b92b9a0bb32126ac17c52f11dd72c8b591852e8ed6b4e755199f52961952da",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        117,
+        239
+      ],
+      [
+        687,
+        237
+      ],
+      [
+        686,
+        625
+      ],
+      [
+        118,
+        613
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:09:31.612365+00:00",
+    "edge": "Лестница и балкон",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-013.png",
+    "sha256": "49f13dd21b3a08d585281b53cb74944873091e5cac66e0efd7b61d1cad229dcf"
+  },
+  {
+    "id": "PT-014",
+    "size": [
+      434,
+      578
+    ],
+    "pixels": "898d1a3b36a7d017ca17167accdd1bfaab0bfc274bcdf7f2c2bb09fc159558f1",
+    "split": "dev",
+    "uc": "UC3",
+    "expected": "retake",
+    "boundary": [],
+    "balcony": "",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:43:41.743153+00:00",
+    "edge": "Обрезка кадра",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-014.png",
+    "sha256": "913f633c7eceeacd97a1e4334cdeede383ff1b957b09b9cf26f56cb0f8327520"
+  },
+  {
+    "id": "PT-015",
+    "size": [
+      632,
+      874
+    ],
+    "pixels": "2a6779642241636f920536547867cfc932145b4130f04d2281c79bcb6d424b20",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        176,
+        120
+      ],
+      [
+        407,
+        115
+      ],
+      [
+        408,
+        741
+      ],
+      [
+        92,
+        740
+      ],
+      [
+        97,
+        434
+      ],
+      [
+        173,
+        434
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:44:31.826254+00:00",
+    "edge": "Общий коридор",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-015.png",
+    "sha256": "64c97be196232bad99b49364eb96af66a9fd67317ab62115099fcd7134031b75"
+  },
+  {
+    "id": "PT-016",
+    "size": [
+      1280,
+      796
+    ],
+    "pixels": "a35dea142307db1c42a7adb1a5c4d260c94fdaf3c181668297daa22b6e4ae2b3",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        321,
+        138
+      ],
+      [
+        1084,
+        165
+      ],
+      [
+        1109,
+        434
+      ],
+      [
+        876,
+        434
+      ],
+      [
+        883,
+        742
+      ],
+      [
+        875,
+        742
+      ],
+      [
+        875,
+        756
+      ],
+      [
+        297,
+        765
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:12:41.066728+00:00",
+    "edge": "Искажение перспективы",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-016.png",
+    "sha256": "450fcbfce371904ac941316032fc3cb874df5e5e713aca3bdd414308162aa0df"
+  },
+  {
+    "id": "PT-017",
+    "size": [
+      1164,
+      960
+    ],
+    "pixels": "41500dc7594df2ae9fad57e941a83dd373b649a59d59565a2211b0aa1b9b65b7",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        647,
+        120
+      ],
+      [
+        1007,
+        118
+      ],
+      [
+        1031,
+        569
+      ],
+      [
+        840,
+        570
+      ],
+      [
+        841,
+        691
+      ],
+      [
+        651,
+        696
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:45:31.827604+00:00",
+    "edge": "Таблица и блик",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-017.png",
+    "sha256": "986f61a14fa02df01c3893f31a46dd30add9de277662d420ceb50ca87e378ad2"
+  },
+  {
+    "id": "PT-018",
+    "size": [
+      880,
+      834
+    ],
+    "pixels": "04d8523672cd45084514ce86bab8a1b35665d8a16b03d2e333fc5674041e0c7d",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        145,
+        226
+      ],
+      [
+        165,
+        211
+      ],
+      [
+        714,
+        210
+      ],
+      [
+        720,
+        470
+      ],
+      [
+        677,
+        470
+      ],
+      [
+        677,
+        463
+      ],
+      [
+        635,
+        463
+      ],
+      [
+        633,
+        678
+      ],
+      [
+        209,
+        675
+      ],
+      [
+        220,
+        442
+      ],
+      [
+        180,
+        442
+      ],
+      [
+        178,
+        469
+      ],
+      [
+        126,
+        469
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:46:17.451436+00:00",
+    "edge": "Нечёткие линии",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-018.png",
+    "sha256": "19a1e81940bd3a33e4a69ce901c9c52018dc6b76bb2f9e6c44393c3da995ed29"
+  },
+  {
+    "id": "PT-019",
+    "size": [
+      802,
+      900
+    ],
+    "pixels": "315971d037557ad15cb3587b50b47b87f316fdd7674cbad8f931f07f06ebdc66",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        139,
+        43
+      ],
+      [
+        293,
+        45
+      ],
+      [
+        293,
+        425
+      ],
+      [
+        500,
+        425
+      ],
+      [
+        504,
+        782
+      ],
+      [
+        141,
+        784
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:47:30.431422+00:00",
+    "edge": "Лестничная площадка",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-019.png",
+    "sha256": "523e6b6c71ed0f43caf5f8cd8120a937426f68d80e32be139fd926aa240330de"
+  },
+  {
+    "id": "PT-020",
+    "size": [
+      907,
+      960
+    ],
+    "pixels": "06031375790976fb0a3543beab7e7f33c75a1675cf3237453f811cc43e750840",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        114,
+        350
+      ],
+      [
+        699,
+        342
+      ],
+      [
+        705,
+        422
+      ],
+      [
+        628,
+        423
+      ],
+      [
+        640,
+        705
+      ],
+      [
+        104,
+        708
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:09:03.445555+00:00",
+    "edge": "Входной проём",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-020.png",
+    "sha256": "7d4ea091671c603e2596e0ddbb03f39c0b2e0b74cbb28c8ba3ec3feee15bd281"
+  },
+  {
+    "id": "PT-022",
+    "size": [
+      720,
+      960
+    ],
+    "pixels": "84cfc3bd01dea69758ef8d669f79baa0eba0aaabf781e1b65d4c04fadd2c8f77",
+    "split": "blind",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        259,
+        211
+      ],
+      [
+        527,
+        221
+      ],
+      [
+        517,
+        770
+      ],
+      [
+        248,
+        769
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:03:23.438184+00:00",
+    "edge": "Пунктирная граница",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-022.png",
+    "sha256": "6bb502a3f938f3db29b0370d052abae6695ed596c06db72f90770064e0d722c7"
+  },
+  {
+    "id": "PT-024",
+    "size": [
+      1210,
+      960
+    ],
+    "pixels": "7dac4a7cc071f490ae5d28ba54ee116c95458f4a7335930cdaa8b5cad74e678f",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        268,
+        223
+      ],
+      [
+        1022,
+        218
+      ],
+      [
+        991,
+        938
+      ],
+      [
+        744,
+        928
+      ],
+      [
+        752,
+        701
+      ],
+      [
+        180,
+        680
+      ],
+      [
+        180,
+        469
+      ],
+      [
+        264,
+        469
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:47:39.150501+00:00",
+    "edge": "Штриховка",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-024.png",
+    "sha256": "ed24c8e4d582f31f5df32d9bcebd4fe5a6ac261acd96835043884f968ed70769"
+  },
+  {
+    "id": "PT-027",
+    "size": [
+      510,
+      674
+    ],
+    "pixels": "72c2cdae585d5770bc421aaa94d20d655a9f7eac774b48c618aef7b2bcd0cdde",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        106,
+        94
+      ],
+      [
+        207,
+        98
+      ],
+      [
+        440,
+        101
+      ],
+      [
+        440,
+        457
+      ],
+      [
+        389,
+        502
+      ],
+      [
+        91,
+        495
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:09:57.855194+00:00",
+    "edge": "Скос, балкон",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-027.png",
+    "sha256": "8d432ece6d84ed04d21f8cf95e09c47ef68ecf3966dc5852dc03bed132790480"
+  },
+  {
+    "id": "PT-028",
+    "size": [
+      1028,
+      960
+    ],
+    "pixels": "3a0def75909d8d6c2c5b01fc082f90465c22de8d5e2fd5bb61fa1f85b86da4ce",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        196,
+        46
+      ],
+      [
+        726,
+        46
+      ],
+      [
+        728,
+        350
+      ],
+      [
+        946,
+        348
+      ],
+      [
+        948,
+        787
+      ],
+      [
+        910,
+        787
+      ],
+      [
+        910,
+        821
+      ],
+      [
+        711,
+        821
+      ],
+      [
+        711,
+        774
+      ],
+      [
+        644,
+        774
+      ],
+      [
+        644,
+        817
+      ],
+      [
+        448,
+        817
+      ],
+      [
+        448,
+        776
+      ],
+      [
+        382,
+        776
+      ],
+      [
+        382,
+        821
+      ],
+      [
+        234,
+        821
+      ],
+      [
+        234,
+        776
+      ],
+      [
+        167,
+        776
+      ],
+      [
+        167,
+        445
+      ],
+      [
+        234,
+        445
+      ],
+      [
+        234,
+        397
+      ],
+      [
+        196,
+        397
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:48:06.179629+00:00",
+    "edge": "Две лоджии",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-028.png",
+    "sha256": "ecf4ffa3287a3c379d7f3aca049e62d2b5bf6124c3fcd24cae32d0439f877d97"
+  },
+  {
+    "id": "PT-035",
+    "size": [
+      1230,
+      648
+    ],
+    "pixels": "bcce56dd25ddb2e99c36042d5a116118f2e2ad13d8afbfa718ac4f4ec71d0afc",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        59,
+        68
+      ],
+      [
+        1040,
+        68
+      ],
+      [
+        1040,
+        339
+      ],
+      [
+        537,
+        339
+      ],
+      [
+        537,
+        601
+      ],
+      [
+        59,
+        601
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T22:48:48.793781+00:00",
+    "edge": "Балкон и штриховка",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-035.png",
+    "sha256": "8eb11c620685b856e155c7f99eeb5dbebe1698b204d23d3b1a58f5cbf10adcb5"
+  },
+  {
+    "id": "PT-036",
+    "size": [
+      470,
+      568
+    ],
+    "pixels": "4d109655ce225006bdf62341afa4ea356147423a266a8bb909f111887a6f8df5",
+    "split": "blind",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        139,
+        65
+      ],
+      [
+        372,
+        55
+      ],
+      [
+        392,
+        487
+      ],
+      [
+        122,
+        493
+      ],
+      [
+        126,
+        337
+      ],
+      [
+        168,
+        337
+      ],
+      [
+        168,
+        318
+      ],
+      [
+        122,
+        318
+      ],
+      [
+        124,
+        214
+      ],
+      [
+        169,
+        213
+      ],
+      [
+        169,
+        200
+      ],
+      [
+        136,
+        200
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:03:29.582544+00:00",
+    "edge": "Перспектива",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-036.png",
+    "sha256": "d62f88afe98be8e6bff8203ad5d01cef1d4f2a72f0e6a7e63b141e13d2d1ef79"
+  },
+  {
+    "id": "PT-038",
+    "size": [
+      878,
+      738
+    ],
+    "pixels": "cba4f0a1daac04c3e50b2aa43d5474d2dce61054aa6e9e60bb133b058e3c29bd",
+    "split": "blind",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        110,
+        143
+      ],
+      [
+        742,
+        140
+      ],
+      [
+        744,
+        595
+      ],
+      [
+        112,
+        597
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:03:16.899049+00:00",
+    "edge": "Печать и выноски",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-038.png",
+    "sha256": "17979b5f51fb755796998e4074766b97a938e0545b4726ae914195bfe429578e"
+  },
+  {
+    "id": "PT-039",
+    "size": [
+      608,
+      906
+    ],
+    "pixels": "f527c97a8d68867417caf6a07eb74678f7a8aaf1fbaaa575ac2b855aaf8c2bfa",
+    "split": "dev",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        118,
+        181
+      ],
+      [
+        287,
+        181
+      ],
+      [
+        287,
+        110
+      ],
+      [
+        367,
+        38
+      ],
+      [
+        540,
+        38
+      ],
+      [
+        540,
+        418
+      ],
+      [
+        435,
+        418
+      ],
+      [
+        435,
+        520
+      ],
+      [
+        285,
+        520
+      ],
+      [
+        285,
+        872
+      ],
+      [
+        118,
+        872
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:00:14.058670+00:00",
+    "edge": "Скос и цветная заливка",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-039.png",
+    "sha256": "13a31a32c8ea986881f2c5160361d69261afe1a50c41b62b3e6eb83b33364493"
+  },
+  {
+    "id": "PT-040",
+    "size": [
+      433,
+      960
+    ],
+    "pixels": "5f20d9e074041b9fb5b3ed3cb86d8177c411b301b64e9d0205a68d4470b66fa9",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        53,
+        221
+      ],
+      [
+        144,
+        221
+      ],
+      [
+        144,
+        187
+      ],
+      [
+        365,
+        180
+      ],
+      [
+        367,
+        646
+      ],
+      [
+        252,
+        646
+      ],
+      [
+        252,
+        427
+      ],
+      [
+        108,
+        427
+      ],
+      [
+        108,
+        336
+      ],
+      [
+        50,
+        336
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:15:42.177980+00:00",
+    "edge": "Малый масштаб, тень",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-040.png",
+    "sha256": "d373bb7ca6f83fb79f0a17e6192823c98bb038debbca864fc7e4f95ff3b4a99d"
+  },
+  {
+    "id": "PT-042",
+    "size": [
+      1280,
+      960
+    ],
+    "pixels": "80881b7eb5e5904fc815c94159580567ffc851bed56b99fbd01ea9a1e296f30b",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        211,
+        358
+      ],
+      [
+        806,
+        349
+      ],
+      [
+        826,
+        784
+      ],
+      [
+        195,
+        794
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:10:36.306448+00:00",
+    "edge": "Соседние квартиры, лестница",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-042.png",
+    "sha256": "42782b9f1f548f10d1dc9effbf1d9934b3e0a24c51c5d7c8fd313f28e1e291ba"
+  },
+  {
+    "id": "PT-043",
+    "size": [
+      904,
+      899
+    ],
+    "pixels": "a265e4fee880c5a7f988a21989dbb5addaef46fc589f140cd7044993616b086f",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        72,
+        93
+      ],
+      [
+        866,
+        93
+      ],
+      [
+        866,
+        466
+      ],
+      [
+        298,
+        466
+      ],
+      [
+        298,
+        861
+      ],
+      [
+        72,
+        861
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:10:07.544701+00:00",
+    "edge": "Цветные зоны, выступ",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-043.png",
+    "sha256": "0cd091d6d9abaf310806b90434795d0918a119ab2915cfd9f65422e8efe0e711"
+  },
+  {
+    "id": "PT-044",
+    "size": [
+      576,
+      782
+    ],
+    "pixels": "9462d835cbe5257d029cdbbe5e05aefd79ea56c0c5f8452a16a49884e9b3854f",
+    "split": "blind",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        86,
+        258
+      ],
+      [
+        152,
+        151
+      ],
+      [
+        295,
+        268
+      ],
+      [
+        457,
+        276
+      ],
+      [
+        448,
+        671
+      ],
+      [
+        78,
+        657
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:03:34.373244+00:00",
+    "edge": "Наклонная стена",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-044.png",
+    "sha256": "5620219004b8eb93601c26218d3720d0cdb3af36d51b7c31cb3f87b4d0aa9c62"
+  },
+  {
+    "id": "PT-047",
+    "size": [
+      720,
+      960
+    ],
+    "pixels": "a9cc62c96368775b1cf809c6d6ad8363aa7aaa0c6966db594355f3458fc075bc",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        86,
+        259
+      ],
+      [
+        182,
+        263
+      ],
+      [
+        189,
+        31
+      ],
+      [
+        532,
+        64
+      ],
+      [
+        523,
+        291
+      ],
+      [
+        707,
+        304
+      ],
+      [
+        713,
+        797
+      ],
+      [
+        70,
+        759
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:03:00.753973+00:00",
+    "edge": "Обрезка",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-047.png",
+    "sha256": "43a7a593e7943b974560e0765a813b19ef06adc86e1a4154b7cddf3fa0418d21"
+  },
+  {
+    "id": "PT-048",
+    "size": [
+      643,
+      689
+    ],
+    "pixels": "e6d84069c13813fc995d7a1273fbb72f75c4d7cf3f9dd6bca44e081ed8f0baa3",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        78,
+        179
+      ],
+      [
+        462,
+        179
+      ],
+      [
+        500,
+        313
+      ],
+      [
+        500,
+        603
+      ],
+      [
+        78,
+        603
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:09:21.490180+00:00",
+    "edge": "Лоджия, скошенная стена",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-048.png",
+    "sha256": "65a6e4cb3242ae80a4edb6c104e9b107fd836a2ad19ba6f9047dc4d6441dde2d"
+  },
+  {
+    "id": "PT-049",
+    "size": [
+      1228,
+      787
+    ],
+    "pixels": "d531a40ea39c17bdfed0a92f7904142428b097a0891bc44a4648915c10c1459b",
+    "split": "blind",
+    "uc": "UC2",
+    "expected": "review",
+    "boundary": [
+      [
+        46,
+        28
+      ],
+      [
+        433,
+        28
+      ],
+      [
+        433,
+        249
+      ],
+      [
+        632,
+        249
+      ],
+      [
+        632,
+        497
+      ],
+      [
+        1182,
+        497
+      ],
+      [
+        1182,
+        734
+      ],
+      [
+        95,
+        734
+      ],
+      [
+        95,
+        233
+      ],
+      [
+        46,
+        233
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:13:34.990573+00:00",
+    "edge": "Фрагмент листа, соседи",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-049.png",
+    "sha256": "4d42a949802d0a5a61a9cb5b5e2ef25c755c4bfb03c3d9787661bbb4eea3a1ff"
+  },
+  {
+    "id": "PT-050",
+    "size": [
+      895,
+      868
+    ],
+    "pixels": "29faf6467c68c763d09a75e4b5884a3bb38f386e12b92332f8f2c1dcd0ffe1f3",
+    "split": "blind",
+    "uc": "UC1",
+    "expected": "ok",
+    "boundary": [
+      [
+        190,
+        170
+      ],
+      [
+        456,
+        170
+      ],
+      [
+        456,
+        268
+      ],
+      [
+        756,
+        268
+      ],
+      [
+        756,
+        752
+      ],
+      [
+        190,
+        752
+      ]
+    ],
+    "balcony": "excluded",
+    "approved": true,
+    "synthetic": false,
+    "visual_duplicate_check": true,
+    "version": 1,
+    "reviewed_at": "2026-12-24T23:08:41.349623+00:00",
+    "edge": "Лоджия",
+    "apartment": "",
+    "series": "",
+    "source": "",
+    "file": "images/PT-050.png",
+    "sha256": "184d76ef440223abd1e4e0f44f108d8273308f7b2a3a0be84c255f62b5bb29ad"
+  }
+]
