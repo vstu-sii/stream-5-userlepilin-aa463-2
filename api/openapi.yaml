@@ -98,7 +98,7 @@
             }
           },
           "503": {
-            "description": "Journal unavailable",
+            "description": "Model processing or journal unavailable",
             "content": {
               "application/json": {
                 "schema": {

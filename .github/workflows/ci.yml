@@ -17,6 +17,24 @@ jobs:
         with:
           node-version: '22'
       - run: npx --yes aact@beta check
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Golden dev regression gate
+        run: python baseline.py --gate --output baseline-ci.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: baseline-dev
+          path: baseline-ci.json
+          retention-days: 7
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -42,6 +60,11 @@ jobs:
       - run: docker compose up -d --build --wait --wait-timeout 90
       - name: Verify real uploads and the retake contract
         run: python smoke_api.py
+      - name: Browser to journal on real development plans
+        run: |
+          python -m pip install playwright==1.52.0
+          python -m playwright install --with-deps chromium --only-shell
+          python e2e.py
       - if: always()
         run: docker compose down
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'

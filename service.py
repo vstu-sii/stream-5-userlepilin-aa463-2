@@ -4,6 +4,8 @@ import base64
 import json
 import os
 import sqlite3
+import time
+import sys
 import urllib.request
 import uuid
 from pathlib import Path
@@ -11,6 +13,13 @@ from wsgiref.simple_server import make_server
 
 from database import record
 from plantrace.engine import LIMIT, VERSION, InputError, analyze
+
+
+def trace(run_id, operation, started, outcome):
+    """Emit one span without request bytes, file names or text from the plan."""
+    print(json.dumps(dict(trace_id=run_id, span=operation, model=VERSION, outcome=outcome,
+                          duration_ms=round(1000 * (time.perf_counter() - started), 3),
+                          llm_calls=0, tokens=0)), file=sys.stderr, flush=True)
 
 
 def app(env, start):
@@ -53,11 +62,19 @@ def app(env, start):
         return reply("400 Bad Request", dict(error="Нужен непустой файл с Content-Length"))
     if size > LIMIT:
         return reply("413 Content Too Large", dict(error="Файл больше 8 МиБ"))
-    try:
-        report, files = analyze(env["wsgi.input"].read(size))
-    except InputError as exc:
-        return reply("422 Unprocessable Entity", dict(error=str(exc)))
+    raw = env["wsgi.input"].read(size)
     run_id = uuid.uuid4().hex
+    started = time.perf_counter()
+    try:
+        report, files = analyze(raw)
+    except InputError as exc:
+        trace(run_id, "engine.analyze", started, "invalid_input")
+        return reply("422 Unprocessable Entity", dict(error=str(exc)))
+    except Exception:
+        trace(run_id, "engine.analyze", started, "failure")
+        return reply("503 Service Unavailable", dict(error="Обработка снимка временно недоступна"))
+    trace(run_id, "engine.analyze", started, report["status"])
+    started = time.perf_counter()
     try:
         if url := os.getenv("JOURNAL_URL"):
             safe = {k: report[k] for k in ("model", "status", "elapsed_ms", "stability", "reasons")}
@@ -69,7 +86,9 @@ def app(env, start):
         else:
             record(os.getenv("PLANTRACE_DB", "plantrace.sqlite3"), run_id, report)
     except (sqlite3.Error, OSError):
+        trace(run_id, "journal.record", started, "failure")
         return reply("503 Service Unavailable", dict(error="Журнал временно недоступен"))
+    trace(run_id, "journal.record", started, "stored")
     assets = {name: base64.b64encode(raw).decode() for name, raw in files.items()}
     return reply("200 OK", dict(id=run_id, report=report, files=assets))
 

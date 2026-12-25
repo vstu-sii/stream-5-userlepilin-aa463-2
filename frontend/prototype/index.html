@@ -18,7 +18,7 @@ img{display:block;max-width:100%;max-height:68vh;margin:18px auto}a{display:inli
 <section hidden id="result"><p id="reason"></p>
 <button id="toggle">Показать оригинал</button><img id="image" alt="План квартиры">
 <small>Синим показана граница, оранжевым — найденные штрихи. Сверьте проёмы и выступы перед сохранением.</small>
-<hr><nav id="downloads"></nav></section>
+<hr><nav id="downloads"></nav><small id="run"></small></section>
 <script>
 const el=id=>document.getElementById(id)
 let original, overlay
@@ -42,6 +42,7 @@ el('file').onchange=async e=>{
   if(!response.ok)throw Error(data.error)
   const {report,files}=data
   el('status').textContent=({ok:'Контур устойчив',review:'Нужна проверка',retake:'Переснимите лист'})[report.status]+' · '+report.elapsed_ms+' мс'
+  el('run').textContent='Запуск '+data.id
   el('reason').textContent=report.reasons.join('. ')
   original=URL.createObjectURL(file)
   overlay='data:image/png;base64,'+files['overlay.png']
