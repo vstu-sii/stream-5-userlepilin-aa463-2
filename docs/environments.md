@@ -14,18 +14,20 @@ docker compose ps
 start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 python smoke_api.py
 python e2e.py
-docker compose logs --since "$start" --no-log-prefix plantrace | python monitoring/dashboard.py monitoring/staging.html --gate
+docker compose logs --since "$start" --no-log-prefix plantrace | python monitoring/dashboard.py monitoring/staging.html --source "staging · 8876" --gate
 ```
 
 Оба контейнера используют образ plantrace:staging. Для команд Python нужны requirements.txt и [браузер](agent-workflow.md). На Mac использовали `PT_BROWSER_CHANNEL=chrome python e2e.py --output docs/experiments/staging-e2e.json`. Завершение в том же терминале — `docker compose down`, без удаления тома.
 
 ## Как читать дашборд
 
+В локальной разметке на 8875 значок графика возле справки открывает [/dashboard](http://127.0.0.1:8875/dashboard) в новой вкладке. Страница показывает последнюю выгрузку monitoring/staging.html. Для обновления выполняем команду выгрузки выше и перезагружаем вкладку. На сервер разметки не передаём управление Docker.
+
 25.12.2026 на 8876 оба контейнера healthy. Сохранили [отдельный E2E-прогон](experiments/staging-e2e.json) с четырьмя загрузками. Для [нового снимка дашборда](../monitoring/staging.html) в 14:13 МСК повторили только smoke_api.py с начала нового окна. Время в журнале контейнера указано в UTC.
 
 | Раздел | Источник | Наблюдение |
 |---|---|---|
-| Метрики HTTP | Считаем коды ответов сервера независимо от запуска модели | 3 загрузки, все 2xx. Одна успешная проверка готовности, 5xx нет |
+| Метрики HTTP | Считаем коды ответов сервера независимо от запуска модели | 3 загрузки, все 2xx. Две успешные проверки готовности, 5xx нет |
 | Журнал HTTP | Отдельные строки доступа WSGI | POST /v1/plans в 11:13:31–33, код 200. Выводим время, маршрут, код и размер ответа, исключаем адрес клиента |
 | Трассы приложения | Два JSON-события с общим trace_id | 3 цепочки engine.analyze → journal.record. p95 суммы этапов 326,6 мс. Сигналов нет |
 

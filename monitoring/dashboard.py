@@ -45,8 +45,8 @@ ACCESS = re.compile(
 )
 
 
-def render(lines):
-    plans, probes = [], []
+def render(lines, source="Compose"):
+    plans, probes, stamps = [], [], []
 
     def collect():
         for line in lines:
@@ -55,6 +55,7 @@ def render(lines):
                 yield line
                 continue
             stamp, route, code, size = match.groups()
+            stamps.append(stamp)
             records = probes if route == "GET /health" else plans
             records.append((stamp, route, int(code), int(size)))
 
@@ -71,6 +72,7 @@ def render(lines):
     if not access:
         access = '<tr><td colspan="4">Нет записей HTTP в выгрузке</td></tr>'
         alerts += 1
+    period = f"{stamps[0]} — {stamps[-1]} UTC" if stamps else "без времени HTTP"
     body = ""
     for tid, elapsed, log, alert in reversed(rows):
         mark = ' class="alert"' if alert else ''
@@ -81,6 +83,7 @@ def render(lines):
 table{{border-collapse:collapse;width:100%;font-size:14px}}td,th{{text-align:left;padding:14px 8px;border-bottom:1px solid #ddd}}
 p{{background:#eef4ff;padding:18px;border-radius:14px}}.alert{{background:#fff3de}}</style>
 <h1>Plantrace · обработка снимков</h1>
+<small>Снимок · {escape(source)} · {period}</small>
 <h2>Метрики HTTP</h2>
 <p>Загрузок — {len(plans)} · 2xx — {successful} · 4xx — {rejected} ·
 Проверки готовности с 200 — {healthy} из {len(probes)} · 5xx всего — {failures}</p>
@@ -97,8 +100,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--gate", action="store_true")
+    parser.add_argument("--source", default="Compose")
     args = parser.parse_args()
-    html, alerts = render(sys.stdin)
+    html, alerts = render(sys.stdin, args.source)
     args.output.write_text(html, encoding="utf-8")
     print(f"{args.output} alerts={alerts}")
     if args.gate and alerts:
