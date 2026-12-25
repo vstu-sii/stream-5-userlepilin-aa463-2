@@ -1,5 +1,5 @@
 *
-!requirements.txt
+!requirements.lock
 !plantrace/
 !plantrace/*.py
 !service.py
