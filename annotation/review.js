@@ -20,14 +20,15 @@ function options(){
 }
 function list(){
   const done=rows.filter(r=>r.approved).length;
-  $('count').textContent=done+' из '+rows.length+' подтверждено';
+  $('count').title=done+' из '+rows.length+' подтверждено';
   $('progress').value=done;
   const items=options();
   $('list').replaceChildren(...items.map(r=>{
-    const b=document.createElement('button'), s=document.createElement('small');
+    const b=document.createElement('button');
     b.textContent=r.id;
-    s.textContent=r.approved?'✓':r.version?'черн.':r.split==='reserve'?'рез.':r.split;
-    b.append(s);b.classList.toggle('active',r.id===row?.id);
+    b.title=r.id+' · '+(r.split==='reserve'?'Резерв':r.split)+' · '+(r.approved?'Проверено':r.version?'Есть правки':'Черновик');
+    const mark=document.createElement('span');mark.className='file-mark';
+    mark.classList.toggle('edited',r.version>0&&!r.approved);mark.classList.toggle('accepted',r.approved);b.prepend(mark);b.classList.toggle('active',r.id===row?.id);
     b.onclick=()=>load(r);return b;
   }));
   if(!items.length)$('list').textContent='Нет планов';
@@ -39,26 +40,26 @@ function ready(){
   $('approve').disabled=busy || !$('checked').checked || !$('groups').checked || row.split==='reserve';
   $('draft').disabled=busy || !dirty;
   $('undo').disabled=!edits.length;
-  $('state').textContent=dirty?'Есть правки':row.approved?'Проверено':'Черновик';
+  $('state').classList.toggle('edited',dirty||row.version>0&&!row.approved);
+  $('state').title=dirty?'Есть правки':row.approved?'Проверено':'Черновик';
   $('state').classList.toggle('accepted',row.approved&&!dirty);
 }
 function changed(){
   dirty=true;
   $('checked').checked=$('groups').checked=false;
-  message(row.approved?'При сохранении черновика подтверждение будет снято.':'Сохраните изменения перед переходом.');
+  message(row.approved?'При сохранении черновика подтверждение будет снято.':'');
   ready();
 }
 function load(r){
   if(!r||busy||(dirty&&!confirm('Перейти без сохранения правок?')))return false;
   row=copy(r);zoom=1;edits=[];dirty=false;start=drag=point=null;image=null;
   $('title').textContent=row.id;$('size').textContent=row.size.join(' × ')+' px';
-  $('hint').textContent=row.note||'Сверьте границу по внутренней стороне наружных стен.';
   for(const name of fields)$(name).value=row[name];
   $('split').disabled=!!fixed[row.id];$('split').querySelector('[value=train]').disabled=!fixed[row.id];
   $('checked').checked=$('groups').checked=false;
-  $('checkLabel').textContent=row.split==='train'?'Сверил границу, стены, помехи и спорные объекты':'Сверил контур или отказ и спорные объекты';
-  $('show').checked=true;$('tool').value='boundary';$('tip').textContent=tips.boundary;
-  message('Разметка хранится локально. Прогноз скрыт.');
+  $('checkLabel').textContent=row.split==='train'?'Стены и помехи проверены':'Разметка проверена';
+  $('show').checked=true;setMode('boundary');
+  message('');
   list();ready();$('list').querySelector('.active')?.scrollIntoView({block:'nearest'});
   canvas.width=1;canvas.height=1;
   const photo=new Image();
@@ -72,7 +73,7 @@ function fit(){
   const box=$('viewport'),[w,h]=row.size;
   const scale=Math.min((box.clientWidth-24)/w,(box.clientHeight-24)/h)*zoom;
   canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
-  $('fit').textContent=Math.round(100*zoom)+'%'; draw();
+  $('fit').title='Вписать в окно · '+Math.round(100*zoom)+'%'; draw();
 }
 function draw(){
   if(!image)return;
@@ -148,9 +149,22 @@ $('clear').onclick=()=>{
   if(tool==='delete'){message('Выберите слой для очистки.',true);return}
   if(row[tool].length&&confirm('Очистить выбранный слой? Правку можно отменить.')){before();row[tool]=[];start=null;draw()}
 };
-$('tool').onchange=()=>{start=null;$('tip').textContent=tips[$('tool').value];draw()};
+function setMode(mode){
+  start=null;$('tool').value=mode;$('tip').textContent=tips[mode];canvas.title=tips[mode];
+  for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
+  draw();
+}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
+$('help').onclick=()=>$('guide').showModal();
+$('dismiss').onclick=()=>$('guide').close();
 $('show').onchange=draw;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){start=null;draw()}});
+document.addEventListener('keydown',e=>{
+  if($('guide').open || e.target.matches('input,textarea,select') || busy)return;
+  if(e.key==='Escape'){start=null;draw()}
+  if(e.key==='ArrowRight')$('next').click();
+  if(e.key==='ArrowLeft')$('prev').click();
+  if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){e.preventDefault();$('undo').click()}
+});
 $('plus').onclick=()=>{zoom=Math.min(5,zoom+.5);fit()};
 $('minus').onclick=()=>{zoom=Math.max(1,zoom-.5);fit()};
 $('fit').onclick=()=>{zoom=1;fit()};
@@ -179,7 +193,6 @@ async function save(action){
     const result=await response.json();
     if(!response.ok)throw Error(result.error);
     rows[rows.findIndex(r=>r.id===row.id)]=result;row=copy(result);dirty=false;edits=[];
-    $('hint').textContent=row.note||'Сверьте границу квартиры.';
     $('checked').checked=$('groups').checked=false;list();
     message(result.approved?'Проверка записана.':'Черновик сохранён на Mac.');
   }catch(e){message(e.message,true)}
