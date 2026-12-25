@@ -26,7 +26,9 @@ def handler(store):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header(
                 "Content-Security-Policy",
-                "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+                ("default-src 'none'; style-src 'unsafe-inline'; sandbox; " if self.path == "/dashboard"
+                 else "default-src 'self'; ")
+                + "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
             )
             self.end_headers()
             self.wfile.write(data)
@@ -37,6 +39,11 @@ def handler(store):
         def do_GET(self):
             if not self.allowed():
                 return self.respond({}, status=403)
+            if self.path == "/dashboard":
+                snapshot = ROOT / "monitoring" / "staging.html"
+                if not snapshot.is_file():
+                    return self.respond("Снимок ещё не собран".encode(), "text/plain; charset=utf-8", 404)
+                return self.respond(snapshot.read_bytes(), "text/html; charset=utf-8")
             if self.path == "/rows":
                 return self.respond(
                     {"rows": store.rows(), "fixed": store.fixed, "queue": review_queue(store.base),

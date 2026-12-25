@@ -3,12 +3,13 @@
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:14px 8px;border-bottom:1px solid #ddd}
 p{background:#eef4ff;padding:18px;border-radius:14px}.alert{background:#fff3de}</style>
 <h1>Plantrace · обработка снимков</h1>
+<small>Снимок · staging · 8876 · 25/Dec/2026 11:13:31 — 25/Dec/2026 11:13:33 UTC</small>
 <h2>Метрики HTTP</h2>
 <p>Загрузок — 3 · 2xx — 3 · 4xx — 0 ·
-Проверки готовности с 200 — 1 из 1 · 5xx всего — 0</p>
+Проверки готовности с 200 — 2 из 2 · 5xx всего — 0</p>
 <h2>Журнал HTTP сервера</h2>
 <small>Последняя проверка готовности и до 50 последних загрузок. Источник — строки доступа WSGI.</small>
-<table><tr><th>Время контейнера</th><th>Запрос</th><th>HTTP</th><th>Байт в ответе</th></tr><tr><td>25/Dec/2026 11:13:31</td><td>GET /health</td><td>200</td><td>66</td></tr><tr><td>25/Dec/2026 11:13:33</td><td>POST /v1/plans</td><td>200</td><td>126865</td></tr><tr><td>25/Dec/2026 11:13:32</td><td>POST /v1/plans</td><td>200</td><td>435255</td></tr><tr><td>25/Dec/2026 11:13:32</td><td>POST /v1/plans</td><td>200</td><td>277678</td></tr></table>
+<table><tr><th>Время контейнера</th><th>Запрос</th><th>HTTP</th><th>Байт в ответе</th></tr><tr><td>25/Dec/2026 11:13:33</td><td>GET /health</td><td>200</td><td>66</td></tr><tr><td>25/Dec/2026 11:13:33</td><td>POST /v1/plans</td><td>200</td><td>126865</td></tr><tr><td>25/Dec/2026 11:13:32</td><td>POST /v1/plans</td><td>200</td><td>435255</td></tr><tr><td>25/Dec/2026 11:13:32</td><td>POST /v1/plans</td><td>200</td><td>277678</td></tr></table>
 <h2>Трассы приложения</h2>
 <p>Запросов со спанами — 3　 ·　 p95 — 326.6 мс　 ·　 Сигналов — 0</p>
 <table><tr><th>Trace ID</th><th>Сумма, мс</th><th>Журнал этапов</th><th>Контроль</th></tr><tr><td><code>e6f1d961b07e4d6a94117179511d930b</code></td><td>267.6</td><td>engine.analyze · retake (264.9 мс) → journal.record · stored (2.7 мс)</td><td>OK</td></tr><tr><td><code>68406f139ad148d488c21afa02082de7</code></td><td>322.8</td><td>engine.analyze · review (319.6 мс) → journal.record · stored (3.2 мс)</td><td>OK</td></tr><tr><td><code>7b3f5cabe4924b9ab33baf4bbe935a32</code></td><td>326.6</td><td>engine.analyze · review (316.8 мс) → journal.record · stored (9.8 мс)</td><td>OK</td></tr></table>
