@@ -29,6 +29,16 @@ def request(data=b"", mime="image/png", path="/v1/plans", method="POST", length=
 
 
 class Design(unittest.TestCase):
+    def test_interrupted_upload_has_no_inference(self):
+        with patch("service.analyze") as analyze:
+            self.assertEqual(request(b"partial", length=20)[0], 400)
+            with patch("io.BytesIO") as stream:
+                stream.return_value.read.side_effect = TimeoutError
+                code, body = request(b"upload")
+            self.assertEqual(code, 408)
+            self.assertEqual(set(json.loads(body)), {"error"})
+            analyze.assert_not_called()
+
     def test_api_roundtrip(self):
         with (
             tempfile.TemporaryDirectory() as t,
